@@ -1,0 +1,12 @@
+---
+import View from "../../views/Guide.astro";
+import { getGuide } from "../../lib/content";
+
+export const prerender = false;
+
+const slug = Astro.params.slug!;
+const guide = await getGuide("fr", slug);
+if (!guide) return new Response(null, { status: 404 });
+---
+
+<View lang="fr" guide={guide} />

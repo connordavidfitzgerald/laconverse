@@ -1,0 +1,172 @@
+---
+/* A S'outiller guide, laid out like an article (views/Article.astro): the
+   image full-bleed under the transparent bar on phones and inside the
+   centred title block on desktop, the category, title and summary, then the
+   body on the article's reading column with its date / share row and
+   colophon, and other guides from the same category to close. */
+import GuideCard from "../components/GuideCard.astro";
+import Picture from "../components/Picture.astro";
+import SectionTitle from "../components/SectionTitle.astro";
+import ShareButton from "../components/ShareButton.astro";
+import Layout from "../layouts/Layout.astro";
+import { formatDate, href, otherLang, t, type Lang } from "../i18n";
+import { getGuides } from "../lib/content";
+import { readingMinutes, renderRichText } from "../lib/portableText";
+import type { Guide } from "../lib/types";
+
+interface Props {
+  lang: Lang;
+  guide: Guide;
+}
+const { lang, guide } = Astro.props;
+const s = t(lang);
+const other = otherLang(lang);
+const translation = guide.translations.find((x) => x.language === other && x.slug);
+const index = href(lang, "resources");
+const category = guide.category;
+const categoryLink = category ? `${index}?c=${category.slug}` : index;
+const hero = Boolean(guide.image?.asset?.url);
+
+// Up to three other guides, the same category's first.
+const { guides } = await getGuides(lang);
+const others = guides.filter((g) => g._id !== guide._id);
+const more = [
+  ...others.filter((g) => category && g.category?.slug === category.slug),
+  ...others.filter((g) => !category || g.category?.slug !== category.slug),
+].slice(0, 3);
+---
+
+<Layout
+  lang={lang}
+  title={guide.title}
+  description={guide.summary}
+  image={guide.image}
+  seo={guide.seo}
+  alternate={translation ? href(other, "guide", translation.slug) : href(other, "resources")}
+  header={hero ? "overlay" : "light"}
+>
+  <article class="article-type">
+    <!-- Phones: the image full-bleed under the transparent bar; desktop sets
+         it inside the title block instead (as on an article). -->
+    {hero && (
+      <div data-header-hero class="relative lg:hidden">
+        <Picture img={guide.image} ratio={16 / 9} eager sizes="(min-width: 1024px) 1px, 100vw" />
+        <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-40"></div>
+      </div>
+    )}
+    <header class="lg:grid lg:grid-cols-12 lg:gap-x-10 lg:px-page">
+      {guide.image?.caption && (
+        <p class="px-5 pt-2 text-center text-[calc(0.625rem*var(--type-scale))] font-medium opacity-60 lg:hidden">
+          {guide.image.caption}
+        </p>
+      )}
+      <div
+        class:list={[
+          "flex flex-col items-center gap-5 px-5 pt-10 text-center lg:col-span-10 lg:col-start-2 lg:gap-10 lg:px-0 xl:col-span-8 xl:col-start-3",
+          hero ? "lg:pt-[150px]" : "lg:pt-[60px]",
+        ]}
+      >
+        {hero && (
+          <figure class="hidden w-full lg:block">
+            <Picture
+              img={guide.image}
+              ratio={16 / 9}
+              eager
+              class="lg:aspect-video!"
+              sizes="(min-width: 1280px) 63vw, (min-width: 1024px) 80vw, 1px"
+            />
+            {guide.image?.caption && (
+              <figcaption class="pt-2 text-[calc(0.625rem*var(--type-scale))] font-medium opacity-60">
+                {guide.image.caption}
+              </figcaption>
+            )}
+          </figure>
+        )}
+        {category && (
+          <a
+            href={categoryLink}
+            class="label inline-flex items-baseline gap-[0.45em] whitespace-nowrap text-sm font-medium text-ink hover:bg-ink hover:text-yellow hover:shadow-[0_0_0_0.4em_var(--color-ink)] lg:text-md"
+          >
+            <span aria-hidden="true" class="size-[1cap] shrink-0 bg-yellow" />
+            {category.title}
+          </a>
+        )}
+        <div class="flex flex-col items-center gap-5">
+          <h1 class="display text-hero font-black lg:text-[clamp(3rem,4.17vw,4.5rem)]">
+            {guide.title}
+          </h1>
+          {guide.summary && (
+            <p class="font-display text-[30px] font-medium leading-[0.95] lg:max-w-[34rem] lg:text-[1.5rem]">
+              {guide.summary}
+            </p>
+          )}
+        </div>
+      </div>
+    </header>
+
+    <div class="px-5 lg:grid lg:grid-cols-12 lg:gap-x-5 lg:px-5">
+      <!-- The article's reading column, capped at ~75 characters a line. -->
+      <div class="lg:col-span-6 lg:col-start-4 lg:mx-auto lg:w-full lg:max-w-[42rem]">
+        <div class="mt-10 flex items-center justify-between">
+          <p class="label text-md font-black">
+            {guide.publishedAt && (
+              <>
+                <time datetime={guide.publishedAt}>{formatDate(lang, guide.publishedAt)}</time>
+                <span class="px-1.5">·</span>
+              </>
+            )}
+            {readingMinutes(guide.body)} {s.readingTime}
+          </p>
+          <ShareButton lang={lang} title={guide.title} />
+        </div>
+
+        <div
+          class="prose-article mt-10 leading-[1.5] tracking-[-0.01em] lg:text-[1.125rem]"
+          set:html={renderRichText(guide.body)}
+        />
+
+        <footer class="mt-16 mb-20 lg:mb-30">
+          <dl class="label text-copy font-medium leading-[0.95]">
+            {guide.publishedAt && (
+              <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] items-baseline gap-5 border-t border-ink py-4">
+                <dt class="opacity-50">{s.published}</dt>
+                <dd class="flex items-baseline justify-between gap-5">
+                  <time datetime={guide.publishedAt}>{formatDate(lang, guide.publishedAt)}</time>
+                  <ShareButton lang={lang} title={guide.title} class="text-copy!" />
+                </dd>
+              </div>
+            )}
+            {category && (
+              <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] items-baseline gap-5 border-t border-ink py-4">
+                <dt class="opacity-50">{s.resources}</dt>
+                <dd>
+                  <a href={categoryLink} class="link-line">{category.title}</a>
+                </dd>
+              </div>
+            )}
+          </dl>
+          <div class="border-t border-ink"></div>
+        </footer>
+      </div>
+    </div>
+  </article>
+
+  {more.length > 0 && (
+    <section class="px-5 pb-20 lg:px-page lg:pb-30" aria-label={s.otherGuides}>
+      <SectionTitle
+        lang={lang}
+        title={s.otherGuides}
+        href={categoryLink}
+        rail
+        class="border-t border-ink pt-5 lg:pt-10"
+      />
+      <ul class="mt-5 grid gap-5 md:grid-cols-3 md:gap-x-5 lg:mt-10 lg:gap-x-10">
+        {more.map((g) => (
+          <li>
+            <GuideCard guide={g} lang={lang} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Layout>

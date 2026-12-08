@@ -1,0 +1,118 @@
+---
+/* S'outiller: every guide as a card, laid out like the video index — the centred
+   title, illustration and blurb, then the sticky list of guide categories beside the
+   cards. Picking one filters in place (?c= in the URL). */
+import { Image } from "astro:assets";
+import guidesImage from "../assets/guides.png";
+import ExploreNav from "../components/ExploreNav.astro";
+import PageTitle from "../components/PageTitle.astro";
+import Picture from "../components/Picture.astro";
+import GuideCard from "../components/GuideCard.astro";
+import Layout from "../layouts/Layout.astro";
+import { href, otherLang, t, type Lang } from "../i18n";
+import { getGuides } from "../lib/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const data = await getGuides(lang);
+const { guides, categories } = data;
+// The Studio's S'outiller page, else the defaults.
+const title = data.title ?? s.resources;
+const intro = data.intro ?? s.resourcesBlurb;
+const page = href(lang, "resources");
+const imageClass = "mx-auto w-[70%] max-w-[36rem] lg:w-1/3";
+---
+
+<Layout
+  lang={lang}
+  title={title}
+  description={intro}
+  image={data.image}
+  seo={data.seo}
+  alternate={href(otherLang(lang), "resources")}
+>
+  <guide-index class="block pb-20 lg:pb-30">
+    <!-- The centred page title and the illustration under it, then the
+         blurb across the page, left-aligned, in Balados's intro style. -->
+    <header class="px-5 text-center lg:px-page">
+      <PageTitle class="px-0! lg:px-0!">{title}</PageTitle>
+      {data.image?.asset ? (
+        <Picture
+          img={data.image}
+          ratio={1}
+          sizes="(min-width: 1024px) 33vw, 70vw"
+          eager
+          class={imageClass}
+        />
+      ) : (
+        <Image
+          src={guidesImage}
+          alt=""
+          widths={[480, 720, 960, 1280]}
+          sizes="(min-width: 1024px) 33vw, 70vw"
+          loading="eager"
+          class:list={[imageClass, "aspect-square object-cover"]}
+        />
+      )}
+      <div class="prose-lead mt-10 text-left lg:mt-20">
+        <p>{intro}</p>
+      </div>
+    </header>
+    <div class="px-5 pt-20 lg:page-grid lg:px-page lg:pt-30" data-explore>
+      <ExploreNav
+        lang={lang}
+        categories={categories}
+        asFilter
+        filterBase={page}
+        titleClass="sr-only"
+        sizeClass="text-2xl lg:text-[1.875rem]"
+        class="pb-10 lg:sticky lg:top-[calc(var(--header-h)+2.5rem)] lg:col-span-4 lg:self-start lg:pb-0"
+      />
+      <ul class="grid gap-x-5 gap-y-4 md:grid-cols-2 lg:col-span-8 lg:col-start-5 lg:gap-x-10">
+        {guides.map((g) => (
+          <li data-kind={g.category?.slug ?? ""}>
+            <GuideCard guide={g} lang={lang} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </guide-index>
+</Layout>
+
+<script>
+  import { fadeImages } from "../lib/motion";
+  import { scrollToExplorer } from "../lib/smoothScroll";
+
+  class GuideIndex extends HTMLElement {
+    connectedCallback() {
+      this.querySelectorAll<HTMLAnchorElement>("[data-filter]").forEach((a) =>
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          this.filter(a.dataset.filter ?? "");
+          scrollToExplorer(this);
+        }),
+      );
+      const initial = new URLSearchParams(location.search).get("c") ?? "";
+      if (initial) this.filter(initial, false);
+    }
+
+    filter(kind: string, animate = true) {
+      this.querySelectorAll<HTMLAnchorElement>("[data-filter]").forEach((a) =>
+        a.setAttribute("aria-current", String((a.dataset.filter ?? "") === kind)),
+      );
+      const shown: Element[] = [];
+      this.querySelectorAll<HTMLElement>("[data-kind]").forEach((li) => {
+        li.hidden = Boolean(kind) && li.dataset.kind !== kind;
+        if (!li.hidden) shown.push(li);
+      });
+      if (animate) fadeImages(shown);
+      const url = new URL(location.href);
+      kind ? url.searchParams.set("c", kind) : url.searchParams.delete("c");
+      history.replaceState(null, "", url);
+    }
+  }
+  customElements.define("guide-index", GuideIndex);
+</script>

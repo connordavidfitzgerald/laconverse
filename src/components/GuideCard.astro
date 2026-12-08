@@ -1,0 +1,36 @@
+---
+/* A S'outiller guide: the ArticleCard anatomy (image, label row, title) with
+   the guide's category marked like a video type. */
+import Picture from "./Picture.astro";
+import { href, type Lang } from "../i18n";
+import type { GuideCard } from "../lib/types";
+
+interface Props {
+  guide: GuideCard;
+  lang: Lang;
+  class?: string;
+}
+const { guide, lang, class: className } = Astro.props;
+---
+
+<article class:list={["group relative flex flex-col", className]}>
+  <Picture
+    img={guide.image}
+    ratio={16 / 9}
+    class="media-inset"
+    sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+  />
+  <div class="flex flex-col gap-1 py-2 md:gap-2.5 md:pt-4 md:pb-6">
+    {guide.category && (
+      <span class="label inline-flex items-baseline gap-[0.45em] py-2 whitespace-nowrap text-ink font-medium text-[calc(1rem*var(--type-scale,1))] md:py-0">
+        <span aria-hidden="true" class="size-[1cap] shrink-0 bg-yellow" />
+        {guide.category.title}
+      </span>
+    )}
+    <h3 class="display font-black leading-[95%] text-card-sm">
+      <a href={href(lang, "guide", guide.slug)} class="title-line after:absolute after:inset-0">
+        {guide.title}
+      </a>
+    </h3>
+  </div>
+</article>
