@@ -29,9 +29,14 @@ const title = page.title ?? "Studio Converse";
   <div class="px-5 lg:px-page">
     <Picture img={page.image} ratio={1649 / 927} eager sizes="100vw" class="max-md:aspect-[4/3]!" />
     {(page.kicker || page.intro) && (
-      <div class="display mt-5 text-lead lg:mt-10">
-        {page.kicker && <p>{page.kicker}</p>}
-        {page.intro && <p class="mt-[1em]">{page.intro}</p>}
+      <div class="mt-5 lg:mt-10">
+        {page.kicker && <p class="display text-lead">{page.kicker}</p>}
+        <!-- The pitch opens indented a column, like the other pages' intros -->
+        {page.intro && (
+          <div class:list={["prose-lead", page.kicker && "mt-[1em]"]}>
+            <p>{page.intro}</p>
+          </div>
+        )}
       </div>
     )}
   </div>
@@ -49,7 +54,7 @@ const title = page.title ?? "Studio Converse";
                   href={st.bookUrl}
                   target={st.bookUrl.startsWith("http") ? "_blank" : undefined}
                   rel="noopener"
-                  class="label shrink-0 pt-[0.3em] text-body link-line"
+                  class="label shrink-0 pt-[0.15em] text-copy leading-[0.95] link-line"
                   aria-label={`${s.book} — ${st.name}`}
                 >
                   {s.book} <span class="nudge-x">→</span>

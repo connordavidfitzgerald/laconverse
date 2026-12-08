@@ -84,6 +84,10 @@ export function renderRichText(value?: RichText | null): string {
             ? `<figure><audio controls preload="none" src="${value.src}" class="w-full"></audio>${value.title ? `<figcaption>${escapeHTML(value.title)}</figcaption>` : ""}</figure>`
             : "",
       },
+      block: {
+        /* Fine print under page copy (a registration number, a legal note). */
+        small: ({ children }: { children?: string }) => `<p class="small-print">${children ?? ""}</p>`,
+      },
       marks: {
         link: ({ children, value }: { children: string; value?: { href?: string } }) => {
           const url = value?.href ?? "";

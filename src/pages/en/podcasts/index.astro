@@ -1,9 +1,5 @@
 ---
-/* The podcasts index is the École Converse podcasts program's page. */
-import View from "../../../views/Program.astro";
-import { getPodcastsProgram } from "../../../lib/content";
-
-const program = await getPodcastsProgram("en");
+import View from "../../../views/Podcasts.astro";
 ---
 
-<View lang="en" program={program} />
+<View lang="en" />

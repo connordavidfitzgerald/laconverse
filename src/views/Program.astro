@@ -1,18 +1,19 @@
 ---
-/* Figma: École Converse — JOURNALISM, MC CONVERSE and PODCASTS (the last one
-   served as the podcasts index, /balados). One template:
-   title, the program's square, the intro, "About" with the join button, then
+/* Figma: École Converse — JOURNALISM, MC CONVERSE and PODCASTS. One template:
+   the title, the program's square, the intro, "About" with the join button, then
    whichever of graduates' articles, music videos and podcasts the program
    has, and its alumni. */
 import AlumniGrid from "../components/AlumniGrid.astro";
 import LabelRow from "../components/LabelRow.astro";
 import PageTitle from "../components/PageTitle.astro";
 import Picture from "../components/Picture.astro";
+import PodcastGrid from "../components/PodcastGrid.astro";
 import StoryLine from "../components/StoryLine.astro";
 import YouTubeEmbed from "../components/YouTubeEmbed.astro";
 import Layout from "../layouts/Layout.astro";
 import { href, otherLang, t, type Lang } from "../i18n";
 import { renderRichText } from "../lib/portableText";
+import { splitColumns } from "../lib/splitColumns";
 import type { Program } from "../lib/types";
 
 interface Props {
@@ -32,6 +33,9 @@ const alternate =
       : href(other, "ecole");
 const seeAll = href(lang, "search");
 const row = "pt-20 lg:pt-30";
+const aboutText =
+  "text-copy font-bold leading-[1.15] tracking-[-0.03em] text-pretty [&>*+*]:mt-[1em]";
+const aboutCols = program.about?.length ? splitColumns(program.about) : [];
 ---
 
 <Layout
@@ -63,12 +67,17 @@ const row = "pt-20 lg:pt-30";
 
   {(program.about || program.cta?.url) && (
     <LabelRow label={s.aboutLabel} class={row}>
-      {/* Two columns of 4 across the row's 8 on desktop */}
+      {/* Phones: one column. Desktop: two columns of 4 across the row's 8,
+          cut at a sentence end so no sentence runs from one into the other. */}
       {program.about && (
-        <div
-          class="text-copy font-bold leading-[1.15] tracking-[-0.03em] text-pretty lg:columns-2 lg:gap-10 [&>*+*]:mt-[1em]"
-          set:html={renderRichText(program.about)}
-        />
+        <>
+          <div class:list={[aboutText, "lg:hidden"]} set:html={renderRichText(program.about)} />
+          <div class="grid grid-cols-2 gap-x-10 max-lg:hidden">
+            {aboutCols.map((col) => (
+              <div class={aboutText} set:html={renderRichText(col)} />
+            ))}
+          </div>
+        </>
       )}
       {program.cta?.url && (
         <a
@@ -133,34 +142,7 @@ const row = "pt-20 lg:pt-30";
 
   {program.podcasts.length > 0 && (
     <LabelRow label={s.podcasts} class={row}>
-      <ul class="grid gap-10 md:grid-cols-2 md:gap-x-5 lg:gap-x-10 lg:gap-y-20">
-        {program.podcasts.map((p) => (
-          <li>
-            <article class="group relative">
-              <Picture
-                img={p.cover}
-                ratio={1}
-                sizes="(min-width: 768px) 30vw, 100vw"
-                class="media-inset"
-              />
-              <a
-                href={href(lang, "podcast", p.slug)}
-                aria-label={p.title}
-                class="absolute inset-0 z-10"
-              ></a>
-              {p.description && (
-                <p class="mt-5 text-copy font-bold leading-[1.15] tracking-[-0.03em] text-pretty">
-                  {p.description}
-                </p>
-              )}
-              <p class="label mt-5 flex items-center gap-2 text-copy">
-                <span aria-hidden="true">▶</span>
-                {p.episodeCount} {s.episodes}
-              </p>
-            </article>
-          </li>
-        ))}
-      </ul>
+      <PodcastGrid lang={lang} podcasts={program.podcasts} />
     </LabelRow>
   )}
 

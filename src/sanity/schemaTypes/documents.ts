@@ -90,7 +90,8 @@ export const articleType = defineType({
     defineField({
       name: "category",
       title: "Section",
-      description: "The rubrique the story is filed under. La Converse's own news goes under Coulisses.",
+      description:
+        "The rubrique the story is filed under: pick the one whose question (under each name) the story answers. La Converse's own news goes under Coulisses.",
       type: "reference",
       to: [{ type: "category" }],
     }),
@@ -211,6 +212,13 @@ export const categoryType = defineType({
   fields: [
     ...taxonomyFields,
     defineField({
+      name: "question",
+      title: "Guiding question",
+      type: "localeString",
+      description:
+        "For the newsroom, not shown on the site: the question a story filed here answers (“Qui exerce le pouvoir et comment ?”). Shown under the section's name when picking one for a story.",
+    }),
+    defineField({
       name: "order",
       type: "number",
       description: "Position in the menu and filters.",
@@ -224,7 +232,14 @@ export const categoryType = defineType({
     }),
     hiddenWebflowId,
   ],
-  preview: taxonomyPreview,
+  /* The guiding question under the name, so it shows when a story is filed. */
+  preview: {
+    select: { fr: "title.fr", en: "title.en", question: "question.fr" },
+    prepare: ({ fr, en, question }: { fr?: string; en?: string; question?: string }) => ({
+      title: fr ?? en,
+      subtitle: question ?? (en && en !== fr ? en : undefined),
+    }),
+  },
   orderings: [{ title: "Menu order", name: "order", by: [{ field: "order", direction: "asc" }] }],
 });
 
@@ -425,7 +440,7 @@ export const programType = defineType({
     defineField({
       name: "tagline",
       type: "localeText",
-      description: "Bold line under the image.",
+      description: "One line under the title (MC Converse : « Le rap, c’est du journalisme »).",
     }),
     defineField({ name: "body", title: "Intro", type: "localeRichText" }),
     defineField({

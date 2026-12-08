@@ -7,6 +7,8 @@ import { HeartIcon } from "@sanity/icons/Heart";
 import { BulbOutlineIcon } from "@sanity/icons/BulbOutline";
 import { EnvelopeIcon } from "@sanity/icons/Envelope";
 import { PinIcon } from "@sanity/icons/Pin";
+import { MicrophoneIcon } from "@sanity/icons/Microphone";
+import { CalendarIcon } from "@sanity/icons/Calendar";
 
 /* One document per page, shared by both languages, with a fixed ID (the type
    name) that the Studio structure opens directly and the frontend fetches.
@@ -111,6 +113,40 @@ export const aboutPageType = defineType({
     defineField({ name: "image", type: "figure" }),
     defineField({ name: "intro", type: "localeRichText" }),
     defineField({
+      name: "chapters",
+      description:
+        "Titled text under the intro, label on the left (Le journalisme de dialogue, c’est quoi?, De la pandémie vers l’avenir…).",
+      type: "array",
+      of: [
+        defineArrayMember({
+          name: "chapter",
+          type: "object",
+          fields: [title, defineField({ name: "body", type: "localeRichText" })],
+          preview: { select: { title: "title.fr" } },
+        }),
+      ],
+    }),
+    defineField({
+      name: "pillarsTitle",
+      title: "Pillars title",
+      description: "e.g. La Converse, c’est :",
+      type: "localeString",
+    }),
+    defineField({
+      name: "pillars",
+      description: "Side by side under their title: Le Média, L’École Converse, Le Studio Converse.",
+      type: "array",
+      of: [
+        defineArrayMember({
+          name: "pillar",
+          type: "object",
+          fields: [title, text, cta()],
+          preview: { select: { title: "title.fr", subtitle: "text.fr" } },
+        }),
+      ],
+      validation: (r) => r.max(4),
+    }),
+    defineField({
       name: "statements",
       description: "The two offset paragraphs under the intro. A link can close each.",
       type: "array",
@@ -124,6 +160,12 @@ export const aboutPageType = defineType({
       ],
       validation: (r) => r.max(2),
     }),
+    defineField({
+      name: "principlesTitle",
+      title: "Principles label",
+      description: "Beside the principles, e.g. Notre promesse. Defaults to “Nos principes”.",
+      type: "localeString",
+    }),
     defineField({ name: "principlesImage", title: "Principles image", type: "figure" }),
     defineField({
       name: "principles",
@@ -133,7 +175,15 @@ export const aboutPageType = defineType({
         defineArrayMember({
           name: "principle",
           type: "object",
-          fields: [title, defineField({ name: "body", type: "localeRichText" })],
+          fields: [
+            title,
+            defineField({ name: "body", type: "localeRichText" }),
+            defineField({
+              name: "image",
+              type: "figure",
+              description: "Optional photo under the text.",
+            }),
+          ],
           preview: { select: { title: "title.fr" } },
         }),
       ],
@@ -154,6 +204,23 @@ export const aboutPageType = defineType({
           type: "object",
           fields: [title, text],
           preview: { select: { title: "title.fr", subtitle: "text.fr" } },
+        }),
+      ],
+    }),
+    defineField({
+      name: "closing",
+      title: "Closing call to action",
+      description: "Pour poursuivre la conversation: closes the page, with up to three links.",
+      type: "object",
+      fields: [
+        title,
+        defineField({ name: "body", type: "localeRichText" }),
+        defineField({
+          name: "ctas",
+          title: "Links",
+          type: "array",
+          of: [defineArrayMember({ type: "localeCta" })],
+          validation: (r) => r.max(4),
         }),
       ],
     }),
@@ -249,6 +316,13 @@ export const laRelevePageType = defineType({
       title: "Hero image",
       type: "figure",
       description: "Full-width photo behind the title.",
+      group: "students",
+    }),
+    defineField({
+      name: "introTitle",
+      title: "Intro label",
+      description: "Over the intro, e.g. C’est quoi, l’École Converse?",
+      type: "localeString",
       group: "students",
     }),
     defineField({ name: "intro", type: "localeRichText", group: "students" }),
@@ -571,3 +645,118 @@ export const studioPageType = defineType({
   ],
 });
 
+
+/* The podcasts index (/balados): every podcast, then how to work with us on one. */
+export const podcastsPageType = defineType({
+  name: "podcastsPage",
+  title: "Podcasts",
+  type: "document",
+  icon: MicrophoneIcon,
+  fields: [
+    title,
+    defineField({ name: "kicker", type: "localeString", description: "One line under the title." }),
+    defineField({ name: "intro", type: "localeText" }),
+    defineField({
+      name: "collaborate",
+      title: "Work with us",
+      description: "Under the podcasts.",
+      type: "object",
+      fields: [
+        title,
+        text,
+        defineField({
+          name: "image",
+          type: "figure",
+          description: "Beside the title and text, at the shape of À propos's principles image.",
+        }),
+        defineField({ name: "prompt", type: "localeString", description: "e.g. Comment souhaitez-vous collaborer?" }),
+        defineField({
+          name: "options",
+          type: "array",
+          of: [
+            defineArrayMember({
+              name: "option",
+              type: "object",
+              fields: [title, text, defineField({ name: "url", title: "Link", type: "localeString" })],
+              preview: { select: { title: "title.fr", subtitle: "text.fr" } },
+            }),
+          ],
+        }),
+        cta(),
+      ],
+    }),
+    seo,
+  ],
+});
+
+/* Se réunir: the coffee with a journalist, then the community initiatives. */
+export const eventsPageType = defineType({
+  name: "eventsPage",
+  title: "Se réunir (events)",
+  type: "document",
+  icon: CalendarIcon,
+  fields: [
+    title,
+    defineField({ name: "kicker", type: "localeString", description: "One line under the title." }),
+    defineField({
+      name: "coffee",
+      title: "Coffee with a journalist",
+      type: "object",
+      fields: [title, text, cta()],
+    }),
+    defineField({ name: "intro", title: "Initiatives intro", type: "localeText" }),
+    defineField({
+      name: "initiatives",
+      description: "Les dialogues, DROP…",
+      type: "array",
+      of: [
+        defineArrayMember({
+          name: "initiative",
+          type: "object",
+          fields: [
+            title,
+            defineField({ name: "image", type: "figure" }),
+            defineField({ name: "videoUrl", title: "Or a video (YouTube URL)", type: "url" }),
+            text,
+            cta(),
+          ],
+          preview: { select: { title: "title.fr", subtitle: "text.fr", media: "image" } },
+        }),
+      ],
+    }),
+    seo,
+  ],
+});
+
+/* S'impliquer: every way to get involved, a few links per group. */
+export const involvePageType = defineType({
+  name: "involvePage",
+  title: "S’impliquer (get involved)",
+  type: "document",
+  icon: UsersIcon,
+  fields: [
+    title,
+    defineField({ name: "kicker", type: "localeString", description: "One line under the title." }),
+    defineField({
+      name: "groups",
+      type: "array",
+      of: [
+        defineArrayMember({
+          name: "group",
+          type: "object",
+          fields: [
+            title,
+            defineField({
+              name: "links",
+              description: "A link without a URL shows as plain text.",
+              type: "array",
+              of: [defineArrayMember({ type: "localeCta" })],
+            }),
+          ],
+          preview: { select: { title: "title.fr" } },
+        }),
+      ],
+    }),
+    seo,
+  ],
+});

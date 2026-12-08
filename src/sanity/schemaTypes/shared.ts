@@ -237,6 +237,7 @@ export const richTextType = defineType({
         { title: "Heading", value: "h2" },
         { title: "Subheading", value: "h3" },
         { title: "Quote", value: "blockquote" },
+        { title: "Small print", value: "small" },
       ],
       marks: {
         decorators: [

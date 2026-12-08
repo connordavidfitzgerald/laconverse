@@ -1,0 +1,86 @@
+---
+/* Se réunir: the title, the coffee with a journalist and its button,
+   then the community initiatives (Les dialogues, DROP), each beside its
+   label with a photo or video. No Figma frame: built from the About and
+   Program parts. */
+import LabelRow from "../components/LabelRow.astro";
+import PageTitle from "../components/PageTitle.astro";
+import Picture from "../components/Picture.astro";
+import YouTubeEmbed from "../components/YouTubeEmbed.astro";
+import Layout from "../layouts/Layout.astro";
+import { href, otherLang, t, type Lang } from "../i18n";
+import { getEvents } from "../lib/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const page = await getEvents(lang);
+const title = page.title ?? s.events;
+const { coffee } = page;
+---
+
+<Layout
+  lang={lang}
+  title={title}
+  description={page.kicker}
+  seo={page.seo}
+  alternate={href(otherLang(lang), "events")}
+>
+  <PageTitle>{title}</PageTitle>
+
+  {coffee?.title && (
+    <section class="px-5 lg:px-page" aria-labelledby="coffee-title">
+      <h2 id="coffee-title" class="display text-section max-w-[20ch] lg:max-w-[46.5vw]">
+        {coffee.title}
+      </h2>
+      {coffee.text && (
+        <div class="prose-lead mt-5 lg:mt-10">
+          <p>{coffee.text}</p>
+        </div>
+      )}
+      {coffee.cta?.url && (
+        <a href={coffee.cta.url} class="btn btn-lilac press mt-10 w-cols-3">
+          {coffee.cta.label ?? s.contact}
+        </a>
+      )}
+    </section>
+  )}
+
+  {page.intro && (
+    <p class="px-5 pt-20 text-copy font-bold leading-[1.15] tracking-[-0.03em] text-pretty lg:page-grid lg:px-page lg:pt-60">
+      <span class="lg:col-span-6 lg:col-start-5">{page.intro}</span>
+    </p>
+  )}
+
+  {page.initiatives.map((x) => (
+    <LabelRow label={x.title} class="pt-20 lg:pt-30">
+      {x.videoUrl ? (
+        <YouTubeEmbed url={x.videoUrl} title={x.title} poster={x.image} lang={lang} />
+      ) : (
+        x.image && <Picture img={x.image} ratio={16 / 9} sizes="(min-width: 1024px) 63vw, 100vw" />
+      )}
+      {x.text && (
+        <p
+          class:list={[
+            "text-copy font-bold leading-[1.15] tracking-[-0.03em] text-pretty lg:max-w-[75%]",
+            (x.image || x.videoUrl) && "mt-5 lg:mt-10",
+          ]}
+        >
+          {x.text}
+        </p>
+      )}
+      {x.cta?.url && (
+        <a
+          href={x.cta.url}
+          class="label mt-5 inline-block text-copy font-medium underline underline-offset-[0.2em] hover:no-underline lg:mt-10"
+        >
+          {x.cta.label ?? s.learnMore} <span class="nudge-x">→</span>
+        </a>
+      )}
+    </LabelRow>
+  ))}
+
+  <div class="pb-20 lg:pb-30"></div>
+</Layout>

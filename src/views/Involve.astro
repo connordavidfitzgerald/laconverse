@@ -1,0 +1,51 @@
+---
+/* S'impliquer: the title, then each way to get involved beside its
+   label, its links one per line (a link without a URL is plain text). No
+   Figma frame: built from the LabelRow pattern. */
+import LabelRow from "../components/LabelRow.astro";
+import PageTitle from "../components/PageTitle.astro";
+import Layout from "../layouts/Layout.astro";
+import { href, otherLang, t, type Lang } from "../i18n";
+import { getInvolve } from "../lib/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const page = await getInvolve(lang);
+const title = page.title ?? s.involve;
+---
+
+<Layout
+  lang={lang}
+  title={title}
+  description={page.kicker}
+  seo={page.seo}
+  alternate={href(otherLang(lang), "involve")}
+>
+  <PageTitle>{title}</PageTitle>
+
+  <div class="flex flex-col gap-20 pb-20 lg:gap-30 lg:pb-30">
+    {page.groups.map((g) => (
+      <LabelRow label={g.title}>
+        <ul class="border-t border-ink">
+          {g.links.map((l) => (
+            <li class="border-b border-ink">
+              {l.url ? (
+                <a href={l.url} class="flex items-baseline justify-between gap-5 py-5 lg:py-8">
+                  <span class="display text-item">{l.label}</span>
+                  <span aria-hidden="true" class="nudge-x text-item">
+                    →
+                  </span>
+                </a>
+              ) : (
+                <p class="display py-5 text-item lg:py-8">{l.label}</p>
+              )}
+            </li>
+          ))}
+        </ul>
+      </LabelRow>
+    ))}
+  </div>
+</Layout>

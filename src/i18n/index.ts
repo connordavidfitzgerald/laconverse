@@ -33,6 +33,7 @@ const routes = {
   contact: { fr: "/contact", en: "/en/contact" },
   resources: { fr: "/s-outiller", en: "/en/resources" },
   events: { fr: "/se-reunir", en: "/en/events" },
+  involve: { fr: "/s-impliquer", en: "/en/get-involved" },
 } as const;
 
 export type RouteKey = keyof typeof routes;
@@ -173,9 +174,9 @@ const strings = {
     language: "Français",
     // Sections still being built
     resources: "Resources",
-    resourcesBlurb: "Guides, tools and resources to help you take on the issues that matter.",
+    resourcesBlurb:
+      "Practical guides to help you through the steps, discover useful resources and make informed choices.",
     events: "Events",
-    eventsBlurb: "Dialogue evenings, drop-ins and events to meet, listen and talk.",
     involve: "Take part",
     studio: "Studio",
     giveNow: "Donate",
@@ -332,9 +333,9 @@ const strings = {
     ctaStoryText: "Racontez-nous votre histoire et aidez-nous à faire une différence",
     language: "English",
     resources: "S’outiller",
-    resourcesBlurb: "Guides, outils et ressources pour s’emparer des enjeux qui comptent.",
+    resourcesBlurb:
+      "Des guides pratiques pour vous accompagner dans vos démarches, découvrir des ressources utiles, faire des choix éclairés.",
     events: "Se réunir",
-    eventsBlurb: "Soirées de dialogue, drop-ins et événements pour se rencontrer, s’écouter et échanger.",
     involve: "S’impliquer",
     studio: "Studio",
     giveNow: "Je donne",
@@ -352,7 +353,7 @@ const strings = {
     frequency: "Fréquence",
     raised: "Amassé",
     donateNow: "Je donne",
-    book: "Réserver",
+    book: "Réservez",
     studios: "Studios",
     aboutLabel: "À propos",
     approach: "Approche",

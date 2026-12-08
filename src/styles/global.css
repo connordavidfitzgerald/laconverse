@@ -60,7 +60,7 @@
   --font-display: "Favorit Compressed", "Arial Narrow", "Helvetica Neue", sans-serif;
   /* Favorit tracking, used by every Favorit utility and `.font-display`.
      Also generates a `tracking-display` class. */
-  --tracking-display: -0.01em;
+  --tracking-display: 0em;
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
 
   /* Fluid ramps: each hits its mobile size at the 393 artboard and its desktop
@@ -387,7 +387,9 @@
 @utility w-cols-* {
   width: 100%;
   @media (width >= 64rem) {
-    width: calc(--value(integer) * var(--grid-col) + (--value(integer) - 1) * var(--spacing-col-gap));
+    width: calc(
+      --value(integer) * var(--grid-col) + (--value(integer) - 1) * var(--spacing-col-gap)
+    );
   }
 }
 
@@ -649,4 +651,16 @@
     text-decoration: underline;
     text-underline-offset: 0.12em;
   }
+}
+
+/* Small print in rich copy (the “Small print” block style): a registration
+   number or legal note, set like the copy around it, at 14px and greyed
+   back, across the same width. */
+.small-print {
+  font-size: 0.875rem; /* 14 */
+  color: color-mix(in srgb, currentColor 50%, transparent);
+}
+/* The paragraph gap plus one blank line above it. */
+* + .small-print {
+  margin-top: calc(1em + 1lh);
 }

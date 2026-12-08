@@ -1,0 +1,110 @@
+---
+/* The podcasts index (/balados): the title, the intro, every
+   podcast, then how to work with us on one, each way a row with its link.
+   No Figma frame of its own: built from the program page's parts. */
+import LabelRow from "../components/LabelRow.astro";
+import PageTitle from "../components/PageTitle.astro";
+import Picture from "../components/Picture.astro";
+import PodcastGrid from "../components/PodcastGrid.astro";
+import Layout from "../layouts/Layout.astro";
+import { href, otherLang, t, type Lang } from "../i18n";
+import { getPodcastsPage } from "../lib/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const page = await getPodcastsPage(lang);
+const title = page.title ?? s.podcasts;
+const c = page.collaborate;
+---
+
+<Layout
+  lang={lang}
+  mediaTint="var(--color-lilac)"
+  title={title}
+  description={page.intro}
+  seo={page.seo}
+  alternate={href(otherLang(lang), "podcasts")}
+>
+  <PageTitle>{title}</PageTitle>
+  {page.intro && (
+    <div class="prose-lead px-5 lg:px-page">
+      <p>{page.intro}</p>
+    </div>
+  )}
+
+  {page.podcasts.length > 0 && (
+    <LabelRow label={s.podcasts} class="pt-20 lg:pt-30">
+      <PodcastGrid lang={lang} podcasts={page.podcasts} />
+    </LabelRow>
+  )}
+
+  <!-- Title and text in cols 1–6, the image filling cols 7–12 beside them
+       at About's principles-image ratio (its placeholder until one is set
+       in the Studio). Phones: the image under the text. -->
+  {c?.title && (
+    <section
+      class="px-5 pt-20 lg:page-grid lg:px-page lg:pt-60"
+      aria-labelledby="collaborate-title"
+    >
+      <div class="lg:col-span-6">
+        <h2 id="collaborate-title" class="display text-lead max-w-[20ch] lg:max-w-none">
+          {c.title}
+        </h2>
+        {c.text && <p class="prose-sans mt-5 max-w-[40rem] lg:mt-10">{c.text}</p>}
+      </div>
+      <Picture
+        img={c.image}
+        ratio={1226 / 690}
+        sizes="(min-width: 1024px) 47vw, 100vw"
+        fill="var(--color-lilac)"
+        class="mt-10 lg:col-span-6 lg:col-start-7 lg:mt-0"
+      />
+    </section>
+  )}
+
+  {c && c.options.length > 0 && (
+    <LabelRow label={c.prompt} class="pt-10 lg:pt-20" labelClass="max-lg:pb-10!">
+      <!-- The options sit two-up on the grid (cols 5–8 and 9–12), each a
+           title over its text, the whole block the link. Phones stack them
+           with a rule between, the padding inside the link so the whole
+           band is the tap target. -->
+      <ul class="grid max-md:divide-y max-md:divide-ink md:grid-cols-2 md:gap-x-5 md:gap-y-14 lg:gap-x-10 lg:gap-y-20">
+        {c.options.map((o) => {
+          const Tag = o.url ? "a" : "div";
+          return (
+            <li class="max-md:first:*:pt-0">
+              <Tag href={o.url ?? undefined} class="group block max-md:py-6">
+                <span class="display block text-2xl leading-[0.95] text-balance lg:text-[2.25rem]">
+                  <!-- A yellow square, as tall as the caps, sits on the baseline -->
+                  <span aria-hidden="true" class="mr-[0.3em] inline-block size-[0.8em] bg-yellow"></span>
+                  <span class:list={[o.url && "underline-offset-[0.12em] group-hover:underline"]}>
+                    {o.title}
+                  </span>
+                  {o.url && (
+                    <span aria-hidden="true" class="nudge-x ml-[0.25em]">
+                      →
+                    </span>
+                  )}
+                </span>
+                {o.text && <span class="prose-sans mt-5 block text-pretty lg:mt-8">{o.text}</span>}
+              </Tag>
+            </li>
+          );
+        })}
+      </ul>
+    </LabelRow>
+  )}
+
+  {c?.cta?.url && (
+    <div class="px-5 pt-10 lg:page-grid lg:px-page lg:pt-20">
+      <a href={c.cta.url} class="btn btn-lilac press w-cols-3 lg:col-start-5">
+        {c.cta.label ?? s.contact}
+      </a>
+    </div>
+  )}
+
+  <div class="pb-20 lg:pb-30"></div>
+</Layout>

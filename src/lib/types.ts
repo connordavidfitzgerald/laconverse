@@ -251,10 +251,16 @@ export interface AboutData {
   title?: string | null;
   image?: Img | null;
   intro?: RichText | null;
+  /** Titled text under the intro, label beside it. */
+  chapters: { _key: string; title: string; body?: RichText | null }[];
+  /** “La Converse, c’est :” over the media, the school and the studio. */
+  pillarsTitle?: string | null;
+  pillars: { _key: string; title: string; text?: string | null; cta?: Cta | null }[];
   /** The two offset paragraphs under the intro; a link closes the second. */
   statements: { _key: string; text: string; cta?: Cta | null }[];
+  principlesTitle?: string | null;
   principlesImage?: Img | null;
-  principles: { _key: string; title: string; body?: RichText | null }[];
+  principles: { _key: string; title: string; body?: RichText | null; image?: Img | null }[];
   /** The numbered values carousel under the principles. */
   valuesTitle?: string | null;
   values: { _key: string; title: string; text?: string | null }[];
@@ -269,6 +275,8 @@ export interface AboutData {
     positions?: Position[] | null;
   }[];
   partners: { name: string; logo?: Img | null; url?: string | null }[];
+  /** Pour poursuivre la conversation: closes the page. */
+  closing?: { title?: string | null; body?: RichText | null; ctas: Cta[] } | null;
   seo?: Seo | null;
 }
 
@@ -276,6 +284,7 @@ export interface EcoleData {
   title?: string | null;
   kicker?: string | null;
   image?: Img | null;
+  introTitle?: string | null;
   intro?: RichText | null;
   cta?: Cta | null;
   why?: {
@@ -370,5 +379,45 @@ export interface StudioData {
   kicker?: string | null;
   intro?: string | null;
   studios: { _key: string; name: string; text?: string | null; image?: Img | null; bookUrl?: string | null }[];
+  seo?: Seo | null;
+}
+
+export interface PodcastsPageData {
+  title?: string | null;
+  kicker?: string | null;
+  intro?: string | null;
+  podcasts: PodcastCard[];
+  collaborate?: {
+    title?: string | null;
+    text?: string | null;
+    /** Beside the title and text, at About's principles-image ratio. */
+    image?: Img | null;
+    prompt?: string | null;
+    options: { title: string; text?: string | null; url?: string | null }[];
+    cta?: Cta | null;
+  } | null;
+  seo?: Seo | null;
+}
+
+export interface EventsData {
+  title?: string | null;
+  kicker?: string | null;
+  coffee?: { title?: string | null; text?: string | null; cta?: Cta | null } | null;
+  intro?: string | null;
+  initiatives: {
+    _key: string;
+    title: string;
+    text?: string | null;
+    image?: Img | null;
+    videoUrl?: string | null;
+    cta?: Cta | null;
+  }[];
+  seo?: Seo | null;
+}
+
+export interface InvolveData {
+  title?: string | null;
+  kicker?: string | null;
+  groups: { _key: string; title: string; links: Cta[] }[];
   seo?: Seo | null;
 }

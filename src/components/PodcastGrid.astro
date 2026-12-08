@@ -1,0 +1,44 @@
+---
+/* Podcasts two across: square cover (the whole card links), the short
+   description and the episode count. The podcasts index and École
+   Converse's podcasts program share it. */
+import Picture from "./Picture.astro";
+import { href, t, type Lang } from "../i18n";
+import type { PodcastCard } from "../lib/types";
+
+interface Props {
+  lang: Lang;
+  podcasts: PodcastCard[];
+}
+const { lang, podcasts } = Astro.props;
+const s = t(lang);
+---
+
+<ul class="grid gap-10 md:grid-cols-2 md:gap-x-5 lg:gap-x-10 lg:gap-y-20">
+  {podcasts.map((p) => (
+    <li>
+      <article class="group relative">
+        <Picture
+          img={p.cover}
+          ratio={1}
+          sizes="(min-width: 768px) 30vw, 100vw"
+          class="media-inset"
+        />
+        <a
+          href={href(lang, "podcast", p.slug)}
+          aria-label={p.title}
+          class="absolute inset-0 z-10"
+        ></a>
+        {p.description && (
+          <p class="mt-5 text-copy font-bold leading-[1.15] tracking-[-0.03em] text-pretty">
+            {p.description}
+          </p>
+        )}
+        <p class="label mt-5 flex items-center gap-2 text-copy">
+          <span aria-hidden="true">▶</span>
+          {p.episodeCount} {s.episodes}
+        </p>
+      </article>
+    </li>
+  ))}
+</ul>

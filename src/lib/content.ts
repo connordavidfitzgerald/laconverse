@@ -3,7 +3,7 @@
    the same shape either way. Article, author and topic pages render on demand
    in a long-lived function, so identical queries are only shared while in
    flight — a warm function must never serve a result from an earlier request. */
-import { t, type Lang } from "../i18n";
+import type { Lang } from "../i18n";
 import { client } from "./sanity";
 import { getZeffyTotals } from "./zeffy";
 import * as fx from "./fixtures";
@@ -14,6 +14,9 @@ import type {
   Category,
   ContactData,
   DonateData,
+  EventsData,
+  InvolveData,
+  PodcastsPageData,
   StudioData,
   TaxonomyPage,
   GiveYourVoiceData,
@@ -312,7 +315,8 @@ export const getEcole = (lang: Lang) =>
     `{
       "page": *[_id == "laRelevePage"][0]
     }{
-      "title": page.title[$lang], "kicker": page.kicker[$lang], "image": page.image ${IMG}, "intro": page.${RICH("intro")},
+      "title": page.title[$lang], "kicker": page.kicker[$lang], "image": page.image ${IMG},
+      "introTitle": page.introTitle[$lang], "intro": page.${RICH("intro")},
       "cta": ${CTA("page.cta")}, "seo": ${SEO("page.seo")},
       "why": page.why{ "title": title[$lang], "body": ${RICH("body")}, image ${IMG}, "aside": ${RICH("aside")} },
       "approach": page.approach{ "title": title[$lang], "body": ${RICH("body")}, image ${IMG} },
@@ -373,35 +377,23 @@ export const getProgram = (lang: Lang, slug: string) =>
     },
   );
 
-/* The program whose card leads to the podcasts index, which shows its page.
-   Its chosen podcasts come first, in its order, then every other published
-   podcast, so none is left unreachable. Without such a program the index
-   still lists them all. */
-export const getPodcastsProgram = async (lang: Lang): Promise<Program> => {
-  const [program, all] = await Promise.all([
-    load<Program | null>(
-      `*[${IS_PROGRAM} && linkTo == "podcasts"][0]${PROGRAM}`,
-      { lang },
-      () => fx.program(lang, "podcasts"),
-    ),
-    getPodcasts(lang),
-  ]);
-  const chosen = program?.podcasts ?? [];
-  const ids = new Set(chosen.map((p) => p._id));
-  const podcasts = [...chosen, ...all.filter((p) => !ids.has(p._id))];
-  if (program) return { ...program, podcasts };
-  return {
-    _id: "podcasts",
-    title: t(lang).podcasts,
-    slug: "podcasts",
-    linkTo: "podcasts",
-    articles: [],
-    musicVideos: [],
-    podcasts,
-    alumni: [],
-    translations: [],
-  };
-};
+/* The podcasts index: the page's copy over every published podcast. */
+export const getPodcastsPage = (lang: Lang) =>
+  load<PodcastsPageData>(
+    `{
+      "page": *[_id == "podcastsPage"][0]
+    }{
+      "title": page.title[$lang], "kicker": page.kicker[$lang], "intro": page.intro[$lang],
+      "seo": ${SEO("page.seo")},
+      "podcasts": *[_type == "podcast" && ${PUB}] | order(order asc, title[$lang] asc) ${PODCAST_CARD},
+      "collaborate": page.collaborate{
+        "title": title[$lang], "text": text[$lang], image ${IMG}, "prompt": prompt[$lang], "cta": ${CTA()},
+        "options": coalesce(options[defined(title[$lang])]{ "title": title[$lang], "text": text[$lang], "url": url[$lang] }, [])
+      }
+    }`,
+    { lang },
+    () => fx.podcastsPage(lang),
+  );
 
 /* ---- Pages -------------------------------------------------------------- */
 
@@ -409,9 +401,17 @@ export const getAbout = (lang: Lang) =>
   load<AboutData>(
     `*[_id == "aboutPage"][0]{
       "title": title[$lang], image ${IMG}, "intro": ${RICH("intro")}, "seo": ${SEO()},
+      "chapters": coalesce(chapters[defined(title[$lang])]{ _key, "title": title[$lang], "body": ${RICH("body")} }, []),
+      "pillarsTitle": pillarsTitle[$lang],
+      "pillars": coalesce(pillars[defined(title[$lang])]{ _key, "title": title[$lang], "text": text[$lang], "cta": ${CTA()} }, []),
+      "closing": select(defined(closing.title[$lang]) => closing{
+        "title": title[$lang], "body": ${RICH("body")},
+        "ctas": coalesce(ctas[defined(url[$lang])]${CTA("")}, [])
+      }),
+      "principlesTitle": principlesTitle[$lang],
       "statements": coalesce(statements[defined(text[$lang])]{ _key, "text": text[$lang], "cta": ${CTA()} }, []),
       principlesImage ${IMG},
-      "principles": coalesce(principles[defined(title[$lang])]{ _key, "title": title[$lang], "body": ${RICH("body")} }, []),
+      "principles": coalesce(principles[defined(title[$lang])]{ _key, "title": title[$lang], "body": ${RICH("body")}, image ${IMG} }, []),
       "valuesTitle": valuesTitle[$lang],
       "values": coalesce(values[defined(title[$lang])]{ _key, "title": title[$lang], "text": text[$lang] }, []),
       "team": coalesce(team[]->${PERSON}, []),
@@ -456,6 +456,32 @@ export const getStudio = (lang: Lang) =>
     { lang },
     () => fx.studio(lang),
   ).then((d) => d ?? fx.studio(lang));
+
+export const getEvents = (lang: Lang) =>
+  load<EventsData | null>(
+    `*[_id == "eventsPage"][0]{
+      "title": title[$lang], "kicker": kicker[$lang], "intro": intro[$lang], "seo": ${SEO()},
+      "coffee": coffee{ "title": title[$lang], "text": text[$lang], "cta": ${CTA()} },
+      "initiatives": coalesce(initiatives[defined(title[$lang])]{
+        _key, "title": title[$lang], "text": text[$lang], image ${IMG}, videoUrl, "cta": ${CTA()}
+      }, [])
+    }`,
+    { lang },
+    () => fx.events(lang),
+  ).then((d) => d ?? fx.events(lang));
+
+export const getInvolve = (lang: Lang) =>
+  load<InvolveData | null>(
+    `*[_id == "involvePage"][0]{
+      "title": title[$lang], "kicker": kicker[$lang], "seo": ${SEO()},
+      "groups": coalesce(groups[defined(title[$lang])]{
+        _key, "title": title[$lang],
+        "links": coalesce(links[defined(label[$lang])]${CTA("")}, [])
+      }, [])
+    }`,
+    { lang },
+    () => fx.involve(lang),
+  ).then((d) => d ?? fx.involve(lang));
 
 export const getGiveYourVoice = (lang: Lang) =>
   load<GiveYourVoiceData>(

@@ -2,18 +2,18 @@
 /* The redesigned pages' section shape: a small label in cols 1–4, the content
    from col 5 to the margin. Phones stack the label over the content.
    `start` moves the content (Studio's cards start at col 3, About's
-   principles at col 4). */
+   principles at col 4, About's chapters at col 6). */
 interface Props {
   label?: string | null;
-  start?: 3 | 4 | 5;
+  start?: 3 | 4 | 5 | 6;
   id?: string;
   class?: string;
   labelClass?: string;
 }
 const { label, start = 5, id, class: className, labelClass } = Astro.props;
-const content = { 3: "lg:col-start-3", 4: "lg:col-start-4", 5: "lg:col-start-5" }[start];
+const content = { 3: "lg:col-start-3", 4: "lg:col-start-4", 5: "lg:col-start-5", 6: "lg:col-start-6" }[start];
 const hasLabel = !!label || Astro.slots.has("label");
-const labelSpan = { 3: "lg:col-span-2", 4: "lg:col-span-3", 5: "lg:col-span-4" }[start];
+const labelSpan = { 3: "lg:col-span-2", 4: "lg:col-span-3", 5: "lg:col-span-4", 6: "lg:col-span-4" }[start];
 ---
 
 <section

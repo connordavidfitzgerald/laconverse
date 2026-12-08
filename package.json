@@ -22,6 +22,7 @@
     "migrate:merge-locales": "tsx --env-file=.env scripts/merge-locales/run.ts",
     "shorts:import": "tsx --env-file=.env scripts/import-shorts.ts",
     "about:values": "tsx --env-file=.env scripts/seed-about-values.ts",
+    "seed:copy": "tsx --env-file=.env scripts/seed-copy.ts",
     "tts": "tsx --env-file=.env scripts/tts/generate.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

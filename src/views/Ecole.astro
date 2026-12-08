@@ -43,6 +43,9 @@ const button = "btn btn-lilac press w-cols-3";
       fill="var(--color-lilac)"
       class="max-md:aspect-[4/3]!"
     />
+    {page.introTitle && page.intro && (
+      <h2 class="label mt-10 text-copy lg:mt-20">{page.introTitle}</h2>
+    )}
     {page.intro && <div class="prose-lead mt-5 lg:mt-10" set:html={renderRichText(page.intro)} />}
   </div>
 

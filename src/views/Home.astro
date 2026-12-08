@@ -158,9 +158,10 @@ const blank = {
   <DonateWidget lang={lang} data={donate} class="px-5 pb-20 lg:px-page lg:py-30" />
 
   <!-- Videos: title and greyed "see all" stacked, the rail starting at the
-       margin and bleeding off the right. -->
+       margin and bleeding off the right. Clipped sideways only, so the É of
+       Vidéos isn't cut at the top. -->
   {videos.length > 0 && (
-    <section class="overflow-hidden pb-5 lg:px-page lg:pb-0">
+    <section class="overflow-x-clip pb-5 lg:px-page lg:pb-0">
       <div class="px-5 lg:px-0">
         <SectionTitle lang={lang} title={s.videos} href={href(lang, "videoIndex")} rail />
         <ul
@@ -179,7 +180,7 @@ const blank = {
 
   <!-- Podcasts: the first four in a row, ruled like Videos. Phones: a rail. -->
   {podcasts.length > 0 && (
-    <section class="overflow-hidden pt-10 pb-5 lg:px-page lg:pt-30 lg:pb-0">
+    <section class="overflow-x-clip pt-10 pb-5 lg:px-page lg:pt-30 lg:pb-0">
       <div class="px-5 lg:px-0">
         <SectionTitle lang={lang} title={s.podcasts} href={href(lang, "podcasts")} rail />
         <ul

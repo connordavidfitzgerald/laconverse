@@ -50,7 +50,7 @@ const legacy = [
   ["/a-propos/carrieres", "/engagez-vous/donnez-votre-voix", "/en/get-involved/give-your-voice"],
   ["/ecole/journalisme", "/ecole-converse", "/en/ecole-converse"],
   ["/ecole/mc-converse", "/ecole-converse/mc-converse", "/en/ecole-converse/mc-converse"],
-  ["/ecole/balados", "/balados", "/en/podcasts"],
+  ["/ecole/balados", "/ecole-converse/balados", "/en/ecole-converse/podcasts"],
   ["/ecole/cohortes", "/ecole-converse#cohorts", "/en/ecole-converse#cohorts"],
   ["/nextgen", "/ecole-converse", "/en/ecole-converse"],
   ["/event", "/ecole-converse", "/en/ecole-converse"],
@@ -68,10 +68,9 @@ const legacy = [
   ["/protection-des-donnees", "/a-propos", "/en/about"],
   ["/studio", "/studio-converse", "/en/studio-converse"],
   ["/en/a-propos", "", "/en/about"],
-  // The Get involved page, replaced by Donate.
-  ["/engagez-vous", "/donner", "/en/donate"],
-  ["/en/get-involved", "", "/en/donate"],
-  ["/ecole-converse/podcasts", "/balados", "/en/podcasts"],
+  ["/engagez-vous", "/s-impliquer", "/en/get-involved"],
+  // École Converse's podcasts program: /balados in French, podcasts in English.
+  ["/ecole-converse/podcasts", "/ecole-converse/balados", "/en/ecole-converse/podcasts"],
 ];
 /** @param {string} destination @returns {{ status: 301, destination: string }} */
 const moved = (destination) => ({ status: 301, destination });
