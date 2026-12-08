@@ -32,6 +32,7 @@ const routes = {
   },
   contact: { fr: "/contact", en: "/en/contact" },
   resources: { fr: "/s-outiller", en: "/en/resources" },
+  guide: { fr: "/s-outiller/:slug", en: "/en/resources/:slug" },
   events: { fr: "/se-reunir", en: "/en/events" },
   involve: { fr: "/s-impliquer", en: "/en/get-involved" },
 } as const;
@@ -209,6 +210,7 @@ const strings = {
     artists: "Artists",
     mentorArtist: "Mentor artist",
     learnMoreEcole: "Learn more about École Converse",
+    otherGuides: "Other guides",
   },
   fr: {
     skip: "Aller au contenu",
@@ -367,6 +369,7 @@ const strings = {
     artists: "Artistes",
     mentorArtist: "Artiste mentor",
     learnMoreEcole: "En savoir plus sur l’École Converse",
+    otherGuides: "Autres guides",
   },
 } as const;
 

@@ -10,6 +10,8 @@ import { RocketIcon } from "@sanity/icons/Rocket";
 import { CaseIcon } from "@sanity/icons/Case";
 import { LinkIcon } from "@sanity/icons/Link";
 import { EnvelopeIcon } from "@sanity/icons/Envelope";
+import { BookIcon } from "@sanity/icons/Book";
+import { FolderIcon } from "@sanity/icons/Folder";
 
 import { LANGUAGES } from "../languages";
 import { frenchRequired, localeSlugField, perLanguage } from "./shared";
@@ -554,6 +556,60 @@ export const programType = defineType({
     machineTranslated,
   ],
   preview: bilingualPreview({ media: "image" }),
+});
+
+/* S'outiller: practical guides, filed under their own categories (Logement,
+   Immigration…), separate from the newsroom's sections. */
+export const guideCategoryType = defineType({
+  name: "guideCategory",
+  title: "Guide category",
+  type: "document",
+  icon: FolderIcon,
+  fields: [
+    ...taxonomyFields,
+    defineField({
+      name: "order",
+      type: "number",
+      description: "Position in the S’outiller filters.",
+    }),
+  ],
+  preview: taxonomyPreview,
+  orderings: [{ title: "Menu order", name: "order", by: [{ field: "order", direction: "asc" }] }],
+});
+
+export const guideType = defineType({
+  name: "guide",
+  title: "Guide",
+  type: "document",
+  icon: BookIcon,
+  fields: [
+    title,
+    slug,
+    defineField({
+      name: "summary",
+      type: "localeText",
+      description: "One or two lines, shown on the card and under the title.",
+    }),
+    defineField({ name: "image", type: "figure" }),
+    defineField({
+      name: "category",
+      type: "reference",
+      to: [{ type: "guideCategory" }],
+    }),
+    defineField({
+      name: "publishedAt",
+      type: "datetime",
+      initialValue: () => new Date().toISOString(),
+      validation: (r) => r.required(),
+    }),
+    defineField({ name: "body", type: "localeRichText" }),
+    seo,
+    machineTranslated,
+  ],
+  orderings: [
+    { title: "Newest", name: "newest", by: [{ field: "publishedAt", direction: "desc" }] },
+  ],
+  preview: bilingualPreview({ media: "image", date: "publishedAt" }),
 });
 
 export const positionType = defineType({

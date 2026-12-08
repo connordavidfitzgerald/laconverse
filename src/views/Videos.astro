@@ -53,7 +53,7 @@ const videos = await getVideos(lang);
           id={v.slug}
           data-kind={v.kind ?? ""}
           lang={v.lang && v.lang !== lang ? v.lang : undefined}
-          class="group/slide relative h-(--slide-h) w-full max-w-[calc(var(--feed-h)*9/16)] snap-center overflow-hidden [--feed-h:calc(100dvh-var(--header-h)-2*var(--feed-gap))] [--shrink:0.4] [--slide-h:var(--feed-h)] lg:[--slide-h:min(var(--feed-h),calc((100cqw-2*var(--spacing-margin)-var(--text-w)-2.5rem)*16/9))] lg:[--text-w:clamp(20rem,36cqw,36rem)] lg:flex lg:w-auto lg:max-w-none lg:items-start lg:gap-10 lg:overflow-visible"
+          class="group/slide relative h-(--slide-h) w-full max-w-[calc(var(--feed-h)*9/16)] snap-center snap-always overflow-hidden [--feed-h:calc(100svh-var(--header-h)-2*var(--feed-gap))] [--shrink:0.4] [--slide-h:var(--feed-h)] lg:[--slide-h:min(var(--feed-h),calc((100cqw-2*var(--spacing-margin)-var(--text-w)-2.5rem)*16/9))] lg:[--text-w:clamp(20rem,36cqw,36rem)] lg:flex lg:w-auto lg:max-w-none lg:items-start lg:gap-10 lg:overflow-visible"
           data-slide
         >
           <div
@@ -239,26 +239,50 @@ const videos = await getVideos(lang);
      hls.js (fetched once) wherever Media Source is available. Native HLS is
      only the fallback (older iPhones): Chrome now claims it too, but its
      player fails on Mux's streams. */
+  type Hls = import("hls.js").default;
   let hlsLib: Promise<typeof import("hls.js").default> | undefined;
-  const attached = new WeakMap<HTMLVideoElement, Promise<void>>();
+  const attached = new Map<HTMLVideoElement, Promise<void>>();
+  const players = new Map<HTMLVideoElement, Hls>();
   function attach(v: HTMLVideoElement): Promise<void> {
     const url = v.dataset.hls;
     if (!url) return Promise.resolve();
-    if (!attached.has(v))
-      attached.set(
-        v,
-        (async () => {
-          const Hls = await (hlsLib ??= import("hls.js").then((m) => m.default));
-          if (!Hls.isSupported()) {
-            v.src = url;
-            return;
-          }
-          const hls = new Hls({ capLevelToPlayerSize: true });
-          hls.loadSource(url);
-          hls.attachMedia(v);
-        })(),
-      );
-    return attached.get(v)!;
+    let ready = attached.get(v);
+    if (!ready) {
+      ready = (async () => {
+        const Hls = await (hlsLib ??= import("hls.js").then((m) => m.default));
+        // Scrolled far away again while hls.js was loading.
+        if (attached.get(v) !== ready) return;
+        if (!Hls.isSupported()) {
+          v.src = url;
+          return;
+        }
+        // Short buffers: on a phone, several streams each holding the
+        // default 30s+ starve the one on screen and eat memory.
+        const hls = new Hls({
+          capLevelToPlayerSize: true,
+          maxBufferLength: 10,
+          maxMaxBufferLength: 20,
+          backBufferLength: 5,
+        });
+        players.set(v, hls);
+        hls.loadSource(url);
+        hls.attachMedia(v);
+      })();
+      attached.set(v, ready);
+    }
+    return ready;
+  }
+  /* A stream more than a screen away is let go (back to its poster), so a
+     long scroll doesn't leave every clip buffered. */
+  function detach(v: HTMLVideoElement) {
+    if (!attached.delete(v)) return;
+    const hls = players.get(v);
+    players.delete(v);
+    if (hls) hls.destroy();
+    else if (v.hasAttribute("src")) {
+      v.removeAttribute("src");
+      v.load();
+    }
   }
 
   const SNAP = ["snap-y", "snap-mandatory"];
@@ -298,8 +322,10 @@ const videos = await getVideos(lang);
       let wantSound = sessionStorage.getItem(SOUND_KEY) !== "off";
       const play = (v: HTMLVideoElement) => {
         v.muted = !wantSound;
-        v.play().catch(() => {
-          if (v.muted) return;
+        v.play().catch((err: DOMException) => {
+          // Only a refusal to play with sound is worth a muted retry. A play
+          // cut short by pause() (scrolled past) must stay paused.
+          if (err.name !== "NotAllowedError" || v.muted || !onScreen.has(v)) return;
           v.muted = true;
           v.play().catch(() => {});
         });
@@ -319,6 +345,7 @@ const videos = await getVideos(lang);
         document.removeEventListener("click", onGesture, true);
         document.removeEventListener("keydown", onGesture, true);
       };
+      const embeds = new Map<HTMLElement, HTMLButtonElement>();
       const io = new IntersectionObserver(
         (entries) =>
           entries.forEach((e) => {
@@ -331,8 +358,16 @@ const videos = await getVideos(lang);
                 if (onScreen.has(v) && !held.has(v)) play(v);
               });
             } else {
+              // Fullscreen (an embed's player) can report the slide gone.
+              if (document.fullscreenElement) return;
               if (v) onScreen.delete(v);
               v?.pause();
+              // An embed keeps playing unseen: put its poster back.
+              const poster = embeds.get(slide);
+              if (poster) {
+                slide.querySelector("iframe")?.replaceWith(poster);
+                embeds.delete(slide);
+              }
               this.#close(slide);
             }
           }),
@@ -340,13 +375,14 @@ const videos = await getVideos(lang);
       );
       this.querySelectorAll<HTMLElement>("[data-slide]").forEach((s) => io.observe(s));
 
-      // Streams start loading a screen ahead, so the next clip is ready.
+      // Streams start loading a screen ahead, so the next clip is ready,
+      // and are let go once more than a screen behind.
       const near = new IntersectionObserver(
         (entries) =>
           entries.forEach((e) => {
-            if (!e.isIntersecting) return;
-            near.unobserve(e.target);
-            attach(e.target as HTMLVideoElement);
+            const v = e.target as HTMLVideoElement;
+            if (e.isIntersecting) attach(v);
+            else if (!onScreen.has(v)) detach(v);
           }),
         { rootMargin: "100% 0px" },
       );
@@ -382,6 +418,7 @@ const videos = await getVideos(lang);
           frame.allow = "autoplay; encrypted-media; picture-in-picture";
           frame.allowFullscreen = true;
           frame.className = "absolute inset-0 size-full";
+          embeds.set(b.closest<HTMLElement>("[data-slide]")!, b);
           b.replaceWith(frame);
           frame.focus();
         }),

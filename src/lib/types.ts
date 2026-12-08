@@ -116,6 +116,36 @@ export interface Video extends VideoCard {
   seo?: Seo | null;
 }
 
+/** A S'outiller guide as a card; its category is one of the guide
+    categories (not the newsroom's sections). */
+export interface GuideCard {
+  _id: string;
+  title: string;
+  slug: string;
+  summary?: string | null;
+  image?: Img | null;
+  publishedAt?: string | null;
+  category?: CategoryRef | null;
+}
+
+export interface Guide extends GuideCard {
+  body?: RichText | null;
+  translations: Translation[];
+  seo?: Seo | null;
+}
+
+export interface GuidesData {
+  /** The page's header (the resourcesPage singleton); empty fields fall
+      back to the defaults in the view. */
+  title?: string | null;
+  image?: Img | null;
+  intro?: string | null;
+  seo?: Seo | null;
+  guides: GuideCard[];
+  /** The categories that have a guide in this language, in menu order. */
+  categories: Category[];
+}
+
 export interface PodcastCard {
   _id: string;
   title: string;

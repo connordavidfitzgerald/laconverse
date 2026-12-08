@@ -16,9 +16,11 @@ interface Props {
   lang: Lang;
   data: DonateData;
   stacked?: boolean;
+  /** A smaller title (the homepage). */
+  small?: boolean;
   class?: string;
 }
-const { lang, data, stacked = false, class: className } = Astro.props;
+const { lang, data, stacked = false, small = false, class: className } = Astro.props;
 const s = t(lang);
 const en = lang === "en";
 const title = data.support?.title ?? (en ? "Support La Converse" : "Soutenez La Converse");
@@ -88,8 +90,8 @@ const tile =
         class:list={[
           "display max-w-[9em] leading-[0.95]",
           // Phones: small enough that the amount fits beside the title.
-          stacked ? "text-[2.5rem] sm:text-[3.25rem]" : "text-[clamp(1.5rem,8vw,3rem)]",
-          !stacked && "lg:text-[clamp(3rem,5vw,4.5rem)]",
+          stacked ? "text-[2.5rem] sm:text-[3.25rem]" : small ? "text-[clamp(1.375rem,6.5vw,2.5rem)]" : "text-[clamp(1.5rem,8vw,3rem)]",
+          !stacked && (small ? "lg:text-[clamp(2.25rem,3.5vw,3.25rem)]" : "lg:text-[clamp(3rem,5vw,4.5rem)]"),
         ]}
       >
         {head}{" "}
@@ -108,8 +110,8 @@ const tile =
       class:list={[
         "display max-w-[9em] leading-[0.95]",
         // Stacked (article): the story call-out's title size.
-        stacked ? "text-[2.5rem] sm:text-[3.25rem]" : "text-[clamp(2.5rem,12vw,3rem)]",
-        !stacked && "lg:text-[clamp(3rem,5vw,4.5rem)]",
+        stacked ? "text-[2.5rem] sm:text-[3.25rem]" : small ? "text-[clamp(2rem,9vw,2.5rem)]" : "text-[clamp(2.5rem,12vw,3rem)]",
+        !stacked && (small ? "lg:text-[clamp(2.25rem,3.5vw,3.25rem)]" : "lg:text-[clamp(3rem,5vw,4.5rem)]"),
       ]}
     >
       {head}{" "}

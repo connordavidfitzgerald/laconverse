@@ -20,6 +20,8 @@ import type {
   StudioData,
   TaxonomyPage,
   GiveYourVoiceData,
+  Guide,
+  GuidesData,
   HomeData,
   IndexEntry,
   EcoleData,
@@ -280,6 +282,42 @@ export const getVideos = (lang: Lang) =>
     }`,
     { lang },
     () => fx.videos(lang),
+  );
+
+/* ---- Guides (S'outiller) ------------------------------------------------ */
+
+const GUIDE_CARD = `{
+  _id, "title": title[$lang], ${SLUG}, "summary": summary[$lang], image ${IMG}, publishedAt,
+  "category": select(defined(category->slug[$lang].current) => category->${TAX})
+}`;
+const GUIDES = `*[_type == "guide" && ${PUB}] | order(publishedAt desc)`;
+
+/* The S'outiller page: its header, every guide as a card, newest first, and
+   the categories that have one. */
+export const getGuides = (lang: Lang) =>
+  load<GuidesData>(
+    `{
+      "page": *[_id == "resourcesPage"][0]
+    }{
+      "title": page.title[$lang], "image": page.image ${IMG}, "intro": page.intro[$lang],
+      "seo": ${SEO("page.seo")},
+      "guides": ${GUIDES} ${GUIDE_CARD},
+      "categories": *[_type == "guideCategory" && defined(slug[$lang].current)
+        && count(*[_type == "guide" && ${PUB} && references(^._id)]) > 0] | order(order asc){
+        "title": title[$lang], "slug": slug[$lang].current, "description": description[$lang]
+      }
+    }`,
+    { lang },
+    () => fx.guides(lang),
+  );
+
+export const getGuide = (lang: Lang, slug: string) =>
+  load<Guide | null>(
+    `*[_type == "guide" && slug[$lang].current == $slug][0]{
+      ...${GUIDE_CARD}, ${BODY}, "seo": ${SEO()}, ${TRANSLATIONS}
+    }`,
+    { lang, slug },
+    () => fx.guide(lang, slug),
   );
 
 /* ---- Podcasts ----------------------------------------------------------- */

@@ -31,7 +31,6 @@ const title = page.title ?? "Studio Converse";
     {(page.kicker || page.intro) && (
       <div class="mt-5 lg:mt-10">
         {page.kicker && <p class="display text-lead">{page.kicker}</p>}
-        <!-- The pitch opens indented a column, like the other pages' intros -->
         {page.intro && (
           <div class:list={["prose-lead", page.kicker && "mt-[1em]"]}>
             <p>{page.intro}</p>

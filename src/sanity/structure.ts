@@ -36,6 +36,8 @@ export const structure: StructureResolver = (S) => {
       editorial("article", newest),
       editorial("video", newest),
       editorial("podcast", menuOrder),
+      editorial("guide", newest),
+      editorial("guideCategory", menuOrder),
       S.documentTypeListItem("category").title("Sections"),
       S.documentTypeListItem("tag").title("Topics"),
       S.documentTypeListItem("series").title("Series"),

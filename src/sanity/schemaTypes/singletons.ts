@@ -9,6 +9,7 @@ import { EnvelopeIcon } from "@sanity/icons/Envelope";
 import { PinIcon } from "@sanity/icons/Pin";
 import { MicrophoneIcon } from "@sanity/icons/Microphone";
 import { CalendarIcon } from "@sanity/icons/Calendar";
+import { BookIcon } from "@sanity/icons/Book";
 
 /* One document per page, shared by both languages, with a fixed ID (the type
    name) that the Studio structure opens directly and the frontend fetches.
@@ -645,6 +646,26 @@ export const studioPageType = defineType({
   ],
 });
 
+
+/* S'outiller (/s-outiller): the header over every guide. Each field left
+   empty falls back to the site's default (the title and blurb in the
+   interface strings, the folder illustration in src/assets). */
+export const resourcesPageType = defineType({
+  name: "resourcesPage",
+  title: "S’outiller",
+  type: "document",
+  icon: BookIcon,
+  fields: [
+    title,
+    defineField({
+      name: "image",
+      type: "figure",
+      description: "The square illustration under the title.",
+    }),
+    defineField({ name: "intro", type: "localeText", description: "Under the image." }),
+    seo,
+  ],
+});
 
 /* The podcasts index (/balados): every podcast, then how to work with us on one. */
 export const podcastsPageType = defineType({

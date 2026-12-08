@@ -15,6 +15,8 @@ import type {
   PodcastsPageData,
   StudioData,
   GiveYourVoiceData,
+  Guide,
+  GuidesData,
   HomeData,
   EcoleData,
   Person,
@@ -42,6 +44,7 @@ import {
   blocks,
   type Para,
 } from "./copy";
+import { GUIDE_CATEGORIES, GUIDES } from "./guides";
 
 type L<T> = Record<Lang, T>;
 
@@ -377,6 +380,42 @@ export const videos = (lang: Lang): Video[] =>
     ],
     seo: null,
   }));
+
+/* ---- Guides (S'outiller) ------------------------------------------------- */
+
+const guideFor = (i: number, lang: Lang): Guide => {
+  const g = GUIDES[i];
+  const c = GUIDE_CATEGORIES.find((x) => x.key === g.category);
+  const other: Lang = lang === "en" ? "fr" : "en";
+  return {
+    _id: `guide-${g.key}`,
+    title: g.title[lang],
+    slug: g.slug[lang],
+    summary: g.summary[lang],
+    image: null,
+    publishedAt: `${g.date}T12:00:00Z`,
+    category: c ? { title: c.title[lang], slug: c.slug[lang] } : null,
+    body: rich(g.body[lang]),
+    translations: [{ language: other, slug: g.slug[other] }],
+    seo: null,
+  };
+};
+
+export const guides = (lang: Lang): GuidesData => ({
+  guides: GUIDES.map((_, i) => guideFor(i, lang)).sort((a, b) =>
+    (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""),
+  ),
+  categories: GUIDE_CATEGORIES.map((c) => ({
+    title: c.title[lang],
+    slug: c.slug[lang],
+    description: c.description[lang],
+  })),
+});
+
+export function guide(lang: Lang, slug: string): Guide | null {
+  const i = GUIDES.findIndex((g) => g.slug[lang] === slug);
+  return i < 0 ? null : guideFor(i, lang);
+}
 
 /* ---- Podcasts ----------------------------------------------------------- */
 
