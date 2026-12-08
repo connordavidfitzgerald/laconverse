@@ -15,6 +15,12 @@ interface Props {
   /** The page `asFilter` links point at (default: the search page). */
   filterBase?: string;
   class?: string;
+  /** Replaces the title's small-label style ("sr-only" keeps it for
+      screen readers only, as on the homepage). */
+  titleClass?: string;
+  /** Replaces the list's type size (the homepage's matches its section
+      heads: 24px, 30px from lg). */
+  sizeClass?: string;
 }
 const {
   lang,
@@ -23,6 +29,8 @@ const {
   asFilter = false,
   filterBase,
   class: className,
+  titleClass = "label text-sm lg:text-base",
+  sizeClass = "text-[1.375rem] lg:text-[1.5rem]",
 } = Astro.props;
 const s = t(lang);
 const base = asFilter && filterBase ? filterBase : href(lang, "search");
@@ -31,9 +39,13 @@ const link = (slug: string) =>
 ---
 
 <nav class={className} aria-labelledby="explore-title">
-  <h2 id="explore-title" class="label text-sm lg:text-base">{s.explore}</h2>
+  <h2 id="explore-title" class={titleClass}>{s.explore}</h2>
   <ul
-    class="mt-2.5 flex flex-col font-display text-[1.375rem] font-medium uppercase leading-[1.05] lg:mt-4 lg:text-[1.5rem]"
+    class:list={[
+      "flex flex-col font-display font-medium uppercase leading-[1.05]",
+      titleClass !== "sr-only" && "mt-2.5 lg:mt-4",
+      sizeClass,
+    ]}
     data-filter-list
   >
     {[{ slug: "", title: s.all }, ...categories].map((c) => (

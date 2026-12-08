@@ -52,7 +52,7 @@ const s = t(lang);
 >
   <slot />
   <div class="pt-10 lg:page-grid lg:pt-20" data-explore>
-    <ExploreNav lang={lang} categories={categories} asFilter class="pb-10 lg:sticky lg:top-[calc(var(--header-h)+2.5rem)] lg:col-span-4 lg:row-start-2 lg:self-start lg:pb-0" />
+    <ExploreNav lang={lang} categories={categories} asFilter titleClass="sr-only" sizeClass="text-2xl lg:text-[1.875rem]" class="pb-10 lg:sticky lg:top-[calc(var(--header-h)+2.5rem)] lg:col-span-4 lg:row-start-2 lg:self-start lg:pb-0" />
     {/* The current section's description; update() swaps it by toggling
         `hidden` on `[data-desc]`. */}
     <section aria-live="polite" class="lg:col-span-12 lg:row-start-1">

@@ -470,37 +470,14 @@ const field =
       });
     }
 
-    /** The corner button: out of the way while the page scrolls down or the
-        footer is showing, back on scrolling up or after a short pause. */
+    /** The corner button stays put while the page scrolls (the header hides
+        on the way down; the mic doesn't), stepping aside only while the
+        footer is showing. */
     watchFab() {
       const fab = this.fab;
       if (!fab) return;
-      let down = false;
       let footer = false;
-      let last = scrollY;
-      let queued = false;
-      let idle = 0;
-      const update = () => fab.toggleAttribute("data-away", down || footer);
-      addEventListener(
-        "scroll",
-        () => {
-          if (queued) return;
-          queued = true;
-          requestAnimationFrame(() => {
-            queued = false;
-            const dy = scrollY - last;
-            last = scrollY;
-            if (Math.abs(dy) > 4) down = dy > 0 && scrollY > 120;
-            update();
-            clearTimeout(idle);
-            idle = window.setTimeout(() => {
-              down = false;
-              update();
-            }, 1200);
-          });
-        },
-        { passive: true },
-      );
+      const update = () => fab.toggleAttribute("data-away", footer);
       // The footer is sticky under the page (curtain reveal), so it always
       // intersects the viewport; it's actually showing once the end of
       // `main` has lifted off the bottom of the screen.
