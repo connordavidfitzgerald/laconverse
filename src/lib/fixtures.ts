@@ -45,6 +45,7 @@ import {
   type Para,
 } from "./copy";
 import { GUIDE_CATEGORIES, GUIDES } from "./guides";
+import { slugify } from "./slugify";
 
 type L<T> = Record<Lang, T>;
 
@@ -519,8 +520,20 @@ export function podcast(lang: Lang, slug: string): Podcast | null {
 /* ---- Programs ----------------------------------------------------------- */
 
 const PROGRAMS: (ProgramCard & { lang?: never })[] = [
-  { _id: "program-journalism", title: "Journalism", slug: "journalism", image: null, linkTo: "self" },
-  { _id: "program-mc-converse", title: "MC Converse", slug: "mc-converse", image: null, linkTo: "self" },
+  {
+    _id: "program-journalism",
+    title: "Journalism",
+    slug: "journalism",
+    image: null,
+    linkTo: "self",
+  },
+  {
+    _id: "program-mc-converse",
+    title: "MC Converse",
+    slug: "mc-converse",
+    image: null,
+    linkTo: "self",
+  },
   { _id: "program-podcasts", title: "Podcasts", slug: "podcasts", image: null, linkTo: "self" },
 ];
 
@@ -543,6 +556,36 @@ export const programs = (lang: Lang): ProgramCard[] =>
   }));
 
 const ALUMNI = ["lela-savic", "nouri-nesrouche", "labib-benslama", "aya-boucenna"];
+
+/* École Converse's cohorts (in Sanity: each person's `cohorts`). */
+const COHORT_PEOPLE: [name: string, track: string, year: number, bio?: string][] = [
+  ["Akashi", "mc-converse", 2025],
+  ["Kitana", "mc-converse", 2025],
+  ["Genki", "mc-converse", 2024],
+  ["Versatol", "mc-converse", 2024],
+  [
+    "Kamille (Kamilou)",
+    "mc-converse",
+    2023,
+    "Kamille (Kamilou) est une jeune auteure compositrice et interprète originaire de Rosemont La Petite Patrie.",
+  ],
+  ["Sabrina Laradji", "journalisme", 2024],
+  ["Sènan Guèdègbé", "journalisme", 2024],
+  ["Melissa Moktefi", "balados", 2026],
+  ["Maiya", "balados", 2023],
+];
+
+const cohortPeople = (track?: string): Person[] =>
+  COHORT_PEOPLE.filter(([, t]) => !track || t === track)
+    .map(([name, t, year, bio]) => ({
+      name,
+      slug: slugify(name),
+      image: null,
+      role: null,
+      bio: bio ?? null,
+      cohorts: [{ track: t, year }],
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 
 export function program(lang: Lang, slug: string): Program | null {
   const card = programs(lang).find((x) => x.slug === slug);
@@ -575,7 +618,11 @@ export function program(lang: Lang, slug: string): Program | null {
           }))
         : [],
     podcasts: card._id === "program-podcasts" ? podcasts(lang) : [],
-    alumni: people(lang).filter((x) => ALUMNI.includes(x.slug)),
+    cohortTrack: card._id === "program-mc-converse" ? "mc-converse" : null,
+    alumni:
+      card._id === "program-mc-converse"
+        ? cohortPeople("mc-converse")
+        : people(lang).filter((x) => ALUMNI.includes(x.slug)),
     support: false,
     form: null,
     translations: [
@@ -731,7 +778,11 @@ export const about = (lang: Lang): AboutData => ({
   title: lang === "en" ? "About us" : "À propos",
   image: null,
   intro: rich(ABOUT.intro[lang]),
-  chapters: ABOUT.chapters.map((c) => ({ _key: c._key, title: c.title[lang], body: rich(c.body[lang]) })),
+  chapters: ABOUT.chapters.map((c) => ({
+    _key: c._key,
+    title: c.title[lang],
+    body: rich(c.body[lang]),
+  })),
   pillarsTitle: ABOUT.pillarsTitle[lang],
   pillars: ABOUT.pillars.map((x) => ({
     _key: x._key,
@@ -781,7 +832,11 @@ export const ecole = (lang: Lang): EcoleData => {
       label: en ? "Join École Converse" : "Rejoindre l’École Converse",
       url: "mailto:info@laconverse.com?subject=%C3%89cole%20Converse",
     },
-    approach: { title: en ? "Approach" : "Approche", image: null, body: rich(ECOLE.approach[lang]) },
+    approach: {
+      title: en ? "Approach" : "Approche",
+      image: null,
+      body: rich(ECOLE.approach[lang]),
+    },
     why: {
       title: ECOLE.why.title[lang],
       image: null,
@@ -851,6 +906,7 @@ export const ecole = (lang: Lang): EcoleData => {
         [2021, "Journalism", "Journalisme", 5],
       ] as const
     ).map(([year, trackEn, trackFr, count]) => ({ year, track: en ? trackEn : trackFr, count })),
+    alumni: cohortPeople(),
     support: {
       title: en ? "Support École Converse" : "Soutenez l’École Converse",
       body: en
@@ -1004,12 +1060,20 @@ export const donate = (lang: Lang): DonateData => {
     image: null,
     intro: rich(DONATE.intro[lang]),
     support: { title: DONATE.support.title[lang], text: DONATE.support.text[lang] },
-    sections: DONATE.sections.map((x) => ({ _key: x._key, label: x.label[lang], body: rich(x.body[lang]) })),
+    sections: DONATE.sections.map((x) => ({
+      _key: x._key,
+      label: x.label[lang],
+      body: rich(x.body[lang]),
+    })),
     zeffyForms: {},
     zeffyUrl: null,
     goal: 50000,
     raised: 22135,
-    presets: { monthly: [5, 10, 15, 25], annually: [120, 200, 350, 500], once: [50, 100, 150, 200] },
+    presets: {
+      monthly: [5, 10, 15, 25],
+      annually: [120, 200, 350, 500],
+      once: [50, 100, 150, 200],
+    },
     seo: null,
   };
 };
@@ -1041,7 +1105,11 @@ export const podcastsPage = (lang: Lang): PodcastsPageData => {
       text: c.text[lang],
       image: null,
       prompt: c.prompt[lang],
-      options: c.options.map((o) => ({ title: o.title[lang], text: o.text[lang], url: o.url[lang] })),
+      options: c.options.map((o) => ({
+        title: o.title[lang],
+        text: o.text[lang],
+        url: o.url[lang],
+      })),
       cta: null,
     },
     seo: null,

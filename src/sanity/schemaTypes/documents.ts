@@ -266,6 +266,13 @@ export const seriesType = defineType({
   preview: taxonomyPreview,
 });
 
+/* École Converse's tracks, for a person's cohorts and a program's alumni. */
+export const COHORT_TRACKS = [
+  { title: "Journalism", value: "journalisme" },
+  { title: "MC Converse", value: "mc-converse" },
+  { title: "Podcasts", value: "balados" },
+];
+
 /* Journalists, team members and collaborators — one record per person, shared
    by both languages; only the role and bio are translated. */
 export const personType = defineType({
@@ -298,6 +305,35 @@ export const personType = defineType({
       },
     }),
     defineField({ name: "order", type: "number" }),
+    defineField({
+      name: "cohorts",
+      title: "École Converse cohorts",
+      description:
+        "The cohorts this person took part in. Anyone with a cohort is listed on the École Converse page (and their program's page), not on About.",
+      type: "array",
+      of: [
+        defineArrayMember({
+          name: "cohort",
+          type: "object",
+          fields: [
+            defineField({
+              name: "track",
+              type: "string",
+              options: { list: COHORT_TRACKS },
+              validation: (r) => r.required(),
+            }),
+            defineField({ name: "year", type: "number", validation: (r) => r.required() }),
+          ],
+          preview: {
+            select: { title: "track", subtitle: "year" },
+            prepare: ({ title, subtitle }) => ({
+              title: COHORT_TRACKS.find((x) => x.value === title)?.title ?? title,
+              subtitle: subtitle ? String(subtitle) : undefined,
+            }),
+          },
+        }),
+      ],
+    }),
     hiddenWebflowId,
   ],
   preview: { select: { title: "name", subtitle: "role.en", media: "image" } },
@@ -316,7 +352,8 @@ export const videoType = defineType({
       name: "mux",
       title: "Video",
       type: "mux.video",
-      description: "Upload the clip here: it streams from Mux at the right quality for each screen.",
+      description:
+        "Upload the clip here: it streams from Mux at the right quality for each screen.",
     }),
     defineField({
       name: "file",
@@ -487,9 +524,18 @@ export const programType = defineType({
       of: [defineArrayMember({ type: "reference", to: [{ type: "podcast" }] })],
     }),
     defineField({
+      name: "cohortTrack",
+      title: "Cohort track",
+      description:
+        "List this track's cohorts (people with a cohort in it, filterable by year) in place of the alumni below.",
+      type: "string",
+      options: { list: COHORT_TRACKS },
+    }),
+    defineField({
       name: "alumni",
       type: "array",
       of: [defineArrayMember({ type: "reference", to: [{ type: "person" }] })],
+      hidden: ({ document }) => Boolean(document?.cohortTrack),
     }),
     defineField({
       name: "quote",

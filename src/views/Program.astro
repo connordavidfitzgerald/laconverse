@@ -2,8 +2,9 @@
 /* Figma: École Converse — JOURNALISM, MC CONVERSE and PODCASTS. One template:
    the title, the program's square, the intro, "About" with the join button, then
    whichever of graduates' articles, music videos and podcasts the program
-   has, and its alumni. */
+   has, and its alumni (MC Converse: its cohorts, by year). */
 import AlumniGrid from "../components/AlumniGrid.astro";
+import CohortGrid from "../components/CohortGrid.astro";
 import LabelRow from "../components/LabelRow.astro";
 import PageTitle from "../components/PageTitle.astro";
 import Picture from "../components/Picture.astro";
@@ -80,10 +81,7 @@ const aboutCols = program.about?.length ? splitColumns(program.about) : [];
         </>
       )}
       {program.cta?.url && (
-        <a
-          href={program.cta.url}
-          class="btn btn-lilac press mt-10 w-cols-3"
-        >
+        <a href={program.cta.url} class="btn btn-lilac press mt-10 w-cols-3">
           {program.cta.label ?? s.joinEcole}
         </a>
       )}
@@ -146,9 +144,20 @@ const aboutCols = program.about?.length ? splitColumns(program.about) : [];
     </LabelRow>
   )}
 
+  {/* A program with a cohort track lists its cohorts, filterable by year;
+      the others, the alumni picked in the Studio. */}
   {program.alumni.length > 0 && (
-    <LabelRow label={s.alumni} class={row}>
-      <AlumniGrid people={program.alumni} lang={lang} />
+    <LabelRow label={program.cohortTrack ? s.cohorts : s.alumni} class={row}>
+      {program.cohortTrack ? (
+        <CohortGrid
+          people={program.alumni}
+          lang={lang}
+          track={program.cohortTrack}
+          id="program-cohorts"
+        />
+      ) : (
+        <AlumniGrid people={program.alumni} lang={lang} />
+      )}
     </LabelRow>
   )}
 

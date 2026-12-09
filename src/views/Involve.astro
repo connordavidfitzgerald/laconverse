@@ -1,8 +1,8 @@
 ---
 /* S'impliquer: the title, the hero image and the line under it (as About
    opens), then the four ways to get involved two-up on the grid (cols 1–6
-   and 7–12), each a display title with Balados' yellow square over its
-   links, one per rule (a link without a URL is plain text). Phones stack
+   and 7–12), each a display title over its links as yellow
+   buttons (a link without a URL is a button that goes nowhere). Phones stack
    them. No Figma frame: built from About's and Balados' parts. */
 import PageTitle from "../components/PageTitle.astro";
 import Picture from "../components/Picture.astro";
@@ -48,23 +48,25 @@ const title = page.title ?? s.involve;
     <ul class="grid gap-14 px-5 pt-20 pb-20 md:grid-cols-2 md:gap-x-5 lg:gap-x-10 lg:gap-y-30 lg:px-page lg:pt-60 lg:pb-30">
       {page.groups.map((g) => (
         <li>
-          <h2 class="display text-2xl leading-[0.95] text-balance lg:text-[2.25rem]">
-            <span aria-hidden="true" class="mr-[0.3em] inline-block size-[0.8em] bg-yellow"></span>
-            {g.title}
-          </h2>
-          <ul class="mt-5 border-t border-ink lg:mt-10">
-            {g.links.map((l) => (
-              <li class="border-b border-ink">
-                {l.url ? (
-                  <a href={l.url} class="group flex items-baseline justify-between gap-5 py-4 lg:py-5">
-                    <span class="prose-sans underline-offset-[0.2em] group-hover:underline">{l.label}</span>
-                    <span aria-hidden="true" class="nudge-x">→</span>
-                  </a>
-                ) : (
-                  <p class="prose-sans py-4 lg:py-5">{l.label}</p>
-                )}
-              </li>
-            ))}
+          <h2 class="display text-2xl leading-[0.95] text-balance lg:text-[2.25rem]">{g.title}</h2>
+          <ul class="mt-3 flex flex-col gap-2.5 lg:mt-5">
+            {g.links.map((l) => {
+              const Tag = l.url ? "a" : "p";
+              return (
+                <li>
+                  <Tag
+                    href={l.url ?? undefined}
+                    class:list={[
+                      "btn w-full justify-between text-left [--btn-bg:var(--color-yellow)]",
+                      l.url ? "press" : "pointer-events-none",
+                    ]}
+                  >
+                    <span>{l.label}</span>
+                    {l.url && <span aria-hidden="true" class="nudge-x">→</span>}
+                  </Tag>
+                </li>
+              );
+            })}
           </ul>
         </li>
       ))}

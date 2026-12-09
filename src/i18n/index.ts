@@ -211,6 +211,10 @@ const strings = {
     mentorArtist: "Mentor artist",
     learnMoreEcole: "Learn more about École Converse",
     otherGuides: "Other guides",
+    ourAlumni: "Our alumni",
+    cohorts: "The cohorts",
+    cohort: "Cohort",
+    filterByYear: "Filter by year",
   },
   fr: {
     skip: "Aller au contenu",
@@ -370,6 +374,10 @@ const strings = {
     mentorArtist: "Artiste mentor",
     learnMoreEcole: "En savoir plus sur l’École Converse",
     otherGuides: "Autres guides",
+    ourAlumni: "Nos diplômé·e·s",
+    cohorts: "Les cohortes",
+    cohort: "Cohorte",
+    filterByYear: "Filtrer par année",
   },
 } as const;
 

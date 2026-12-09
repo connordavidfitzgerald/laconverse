@@ -89,6 +89,14 @@ export interface Person {
   role?: string | null;
   bio?: string | null;
   email?: string | null;
+  /** École Converse cohorts (only fetched for the cohort grids). */
+  cohorts?: Cohort[] | null;
+}
+
+export interface Cohort {
+  /** journalisme | mc-converse | balados */
+  track: string;
+  year: number;
 }
 
 export interface VideoCard {
@@ -217,6 +225,9 @@ export interface Program extends ProgramCard {
   musicVideos: MusicVideo[];
   /** Podcasts program: the shows its cohorts made. */
   podcasts: PodcastCard[];
+  /** The track whose cohorts stand in for the alumni (MC Converse). */
+  cohortTrack?: string | null;
+  /** The track's cohort members when cohortTrack is set, else the picked alumni. */
   alumni: Person[];
   support?: boolean | null;
   form?: { title?: string | null; text?: string | null } | null;
@@ -330,6 +341,8 @@ export interface EcoleData {
   steps: { title: string; text?: string | null }[];
   programs: ProgramCard[];
   cohorts: { year: number; track: string; count?: number | null }[];
+  /** Everyone with a cohort, every track. */
+  alumni: Person[];
   support?: {
     title?: string | null;
     body?: RichText | null;
@@ -408,7 +421,13 @@ export interface StudioData {
   image?: Img | null;
   kicker?: string | null;
   intro?: string | null;
-  studios: { _key: string; name: string; text?: string | null; image?: Img | null; bookUrl?: string | null }[];
+  studios: {
+    _key: string;
+    name: string;
+    text?: string | null;
+    image?: Img | null;
+    bookUrl?: string | null;
+  }[];
   seo?: Seo | null;
 }
 

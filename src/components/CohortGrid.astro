@@ -1,0 +1,93 @@
+---
+/* École Converse's alumni as AlumniGrid portraits, newest cohort first,
+   over a row of year buttons (“Tous 2025 2024 …”) that show one cohort at a
+   time. The current button is bold behind ExploreNav's yellow square. With
+   `track`, only that track's cohorts count (a program page) and each card
+   reads “Cohorte 2024”; without it, “MC Converse 2024”. */
+import AlumniGrid from "./AlumniGrid.astro";
+import { t, type Lang } from "../i18n";
+import type { Cohort, Person } from "../lib/types";
+
+interface Props {
+  people: Person[];
+  lang: Lang;
+  /** Grid id, also what the buttons control. */
+  id: string;
+  track?: string | null;
+}
+const { people, lang, id, track } = Astro.props;
+const s = t(lang);
+const trackName: Record<string, string> = {
+  journalisme: s.journalism,
+  "mc-converse": s.mcConverse,
+  balados: s.podcasts,
+};
+const cohortsOf = (p: Person): Cohort[] =>
+  (p.cohorts ?? []).filter((c) => !track || c.track === track).sort((a, b) => b.year - a.year);
+const latest = (p: Person) => cohortsOf(p)[0]?.year ?? 0;
+const list = people
+  .filter((p) => cohortsOf(p).length)
+  .sort((a, b) => latest(b) - latest(a) || a.name.localeCompare(b.name, lang))
+  .map((p) => {
+    const c = cohortsOf(p)[0];
+    return {
+      ...p,
+      role: track ? `${s.cohort} ${c.year}` : `${trackName[c.track] ?? c.track} ${c.year}`,
+    };
+  });
+const years = new Map(list.map((p) => [p.slug, [...new Set(cohortsOf(p).map((c) => c.year))]]));
+const allYears = [...new Set([...years.values()].flat())].sort((a, b) => b - a);
+const button =
+  "group/f press inline-flex uppercase items-center gap-2.5 hover:opacity-60 aria-pressed:font-black";
+---
+
+{list.length > 0 && (
+  <cohort-grid data-grid={id} class="block">
+    {allYears.length > 1 && (
+      <div
+        role="group"
+        aria-label={s.filterByYear}
+        class="mb-5 flex flex-wrap gap-x-5 gap-y-2.5 font-display text-copy font-medium uppercase leading-[1.05] lg:mb-10 lg:gap-x-8"
+      >
+        {[
+          { value: "", label: s.all },
+          ...allYears.map((y) => ({ value: String(y), label: String(y) })),
+        ].map((b) => (
+          <button
+            type="button"
+            data-year={b.value}
+            aria-controls={id}
+            aria-pressed={b.value ? "false" : "true"}
+            class={button}
+          >
+            <span
+              aria-hidden="true"
+              class="hidden size-[0.53em] bg-yellow group-aria-pressed/f:block"
+            ></span>
+            {b.label}
+          </button>
+        ))}
+      </div>
+    )}
+    <AlumniGrid people={list} lang={lang} years={years} id={id} />
+  </cohort-grid>
+)}
+
+<script>
+  class CohortGrid extends HTMLElement {
+    connectedCallback() {
+      const grid = document.getElementById(this.dataset.grid ?? "");
+      if (!grid) return;
+      const buttons = [...this.querySelectorAll<HTMLButtonElement>("button[data-year]")];
+      const items = [...grid.children] as HTMLElement[];
+      for (const b of buttons)
+        b.addEventListener("click", () => {
+          const year = b.dataset.year ?? "";
+          for (const x of buttons) x.setAttribute("aria-pressed", String(x === b));
+          for (const li of items)
+            li.hidden = Boolean(year) && !(li.dataset.years ?? "").split(" ").includes(year);
+        });
+    }
+  }
+  customElements.define("cohort-grid", CohortGrid);
+</script>

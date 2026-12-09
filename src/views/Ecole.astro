@@ -2,7 +2,9 @@
 /* Figma: ÉCOLE CONVERSE (2026 desktop frame). Title, photo, the intro, the
    three programs as kraft cards, the approach beside its photo, then why:
    the lead across the page, a photo in cols 1–7 and the copy and button in
-   cols 8–12. Every block below the title is optional. */
+   cols 8–12, with the alumni of every cohort before it. Every block below
+   the title is optional. */
+import CohortGrid from "../components/CohortGrid.astro";
 import PageTitle from "../components/PageTitle.astro";
 import Picture from "../components/Picture.astro";
 import Layout from "../layouts/Layout.astro";
@@ -43,19 +45,28 @@ const button = "btn btn-lilac press w-cols-3";
       fill="var(--color-lilac)"
       class="max-md:aspect-[4/3]!"
     />
-    {page.introTitle && page.intro && (
-      <h2 class="label mt-10 text-copy lg:mt-20">{page.introTitle}</h2>
-    )}
-    {page.intro && <div class="prose-lead mt-5 lg:mt-10" set:html={renderRichText(page.intro)} />}
   </div>
+  <!-- Intro: the question in cols 1–4, the answer in the same style in
+       cols 5–12, top-aligned. Phones stack them. -->
+  {page.intro && (
+    <div class="px-5 pt-10 lg:page-grid lg:px-page lg:pt-20">
+      {page.introTitle && (
+        <h2 class="label text-body lg:col-span-4">{page.introTitle}</h2>
+      )}
+      <div
+        class="label mt-5 text-body lg:col-span-8 lg:col-start-5 lg:mt-0 [&>*+*]:mt-[1em]"
+        set:html={renderRichText(page.intro)}
+      />
+    </div>
+  )}
 
   <!-- Programs: three kraft squares, centred, titles under -->
   {page.programs.length > 0 && (
-    <section class="px-5 pt-20 lg:px-page lg:pt-30" aria-labelledby="programs-title">
-      <h2 id="programs-title" class="label text-center text-copy">
+    <section class="px-5 pt-10 lg:px-page lg:pt-30" aria-labelledby="programs-title">
+      <h2 id="programs-title" class="sr-only">
         {s.ourPrograms}
       </h2>
-      <ul class="mx-auto mt-5 grid max-w-[1090px] grid-cols-3 gap-2.5 lg:mt-15 lg:gap-10">
+      <ul class="mx-auto grid max-w-[1090px] grid-cols-3 gap-2.5 lg:gap-10">
         {page.programs.map((p) => (
           <li>
             <a href={programUrl(p)} class="group relative block">
@@ -76,7 +87,7 @@ const button = "btn btn-lilac press w-cols-3";
     </section>
   )}
 
-  <!-- Approach: copy in cols 1–4, photo in 7–12 -->
+  <!-- Approach: copy in cols 1–5, photo in 7–12 -->
   {approach?.body && (
     <section class="px-5 pt-20 lg:px-page lg:pt-30" aria-labelledby="approach-title">
       <h2 id="approach-title" class="label text-copy">
@@ -85,7 +96,7 @@ const button = "btn btn-lilac press w-cols-3";
       <div class="mt-5 flex flex-col gap-10 lg:page-grid lg:mt-10">
         <div class="lg:grid lg:grid-cols-6 lg:gap-10 col-span-6 flex flex-col">
           <div
-            class="text-copy font-semibold leading-[1.15] tracking-[-0.03em] text-pretty lg:col-span-4 [&>*+*]:mt-[1em]"
+            class="text-copy font-semibold leading-[1.15] tracking-[-0.03em] text-pretty lg:col-span-5 [&>*+*]:mt-[1em]"
             set:html={renderRichText(approach.body)}
           />
         </div>
@@ -96,6 +107,19 @@ const button = "btn btn-lilac press w-cols-3";
           sizes="(min-width: 1024px) 47vw, 100vw"
           class="lg:col-span-6 lg:col-start-7"
         />
+      </div>
+    </section>
+  )}
+
+  <!-- Alumni: everyone from every cohort, newest first, with year buttons
+       (No Figma frame: the approach's label over Program's alumni grid.) -->
+  {page.alumni.length > 0 && (
+    <section class="px-5 pt-20 lg:px-page lg:pt-30" aria-labelledby="alumni-title">
+      <h2 id="alumni-title" class="label text-copy">
+        {s.ourAlumni}
+      </h2>
+      <div class="mt-5 lg:mt-10">
+        <CohortGrid people={page.alumni} lang={lang} id="ecole-alumni" />
       </div>
     </section>
   )}

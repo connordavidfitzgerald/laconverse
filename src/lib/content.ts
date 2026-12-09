@@ -70,7 +70,12 @@ const NOT_HOUSE = `[lower(name) != "la converse"]`;
 const REF_AUTH = `"authors": coalesce(authors[]->{ name, "slug": slug.current }, [])${NOT_HOUSE}`;
 /* Unfiltered, for the index's author filter (the La Converse author page). */
 const REF_AUTH_ALL = `"authors": coalesce(authors[]->{ name, "slug": slug.current }, [])`;
-const PERSON = `{ name, "slug": slug.current, image ${IMG}, "role": role[$lang], "bio": bio[$lang], email }`;
+/* A bio not yet written in this language falls back to the other one. */
+const PERSON_FIELDS = `name, "slug": slug.current, image ${IMG}, "role": role[$lang], "bio": coalesce(bio[$lang], bio.fr, bio.en), email`;
+const PERSON = `{ ${PERSON_FIELDS} }`;
+/* École Converse's alumni, with their cohorts for the year filter. */
+const COHORT_PERSON = `{ ${PERSON_FIELDS}, "cohorts": cohorts[defined(track) && defined(year)]{ track, year } }`;
+const IN_COHORT = `_type == "person" && count(cohorts[defined(track) && defined(year)]) > 0`;
 const BODY = `"body": body[$lang][]{ ..., _type == "figure" => ${IMG}, _type == "audio" => { ..., "src": file.asset->url } }`;
 const RICH = (field: string) => `${field}[$lang][]{ ..., _type == "figure" => ${IMG} }`;
 /* The languages the document is published in, for the language switch. */
@@ -365,6 +370,7 @@ export const getEcole = (lang: Lang) =>
         *[${IS_PROGRAM}] | order(order asc) ${PROGRAM_CARD}
       ),
       "cohorts": coalesce(page.cohorts[defined(year) && defined(track[$lang])]{ year, "track": track[$lang], count } | order(year desc), []),
+      "alumni": *[${IN_COHORT}] | order(name asc) ${COHORT_PERSON},
       "support": page.support{
         "title": title[$lang], "body": ${RICH("body")},
         "ctas": coalesce(ctas[defined(url[$lang])]${CTA("")}, []),
@@ -401,7 +407,11 @@ const PROGRAM = `{
         "artists": coalesce(artists[$lang], artists.fr), "mentor": coalesce(mentor[$lang], mentor.fr), poster ${IMG}
       }, []),
       "podcasts": coalesce((podcasts[]->)[${PUB}]${PODCAST_CARD}, []),
-      "alumni": coalesce(alumni[]->${PERSON}, []),
+      cohortTrack,
+      "alumni": select(
+        defined(cohortTrack) => *[${IN_COHORT} && ^.cohortTrack in cohorts[].track] | order(name asc) ${COHORT_PERSON},
+        coalesce(alumni[]->${PERSON}, [])
+      ),
       support
     }`;
 
