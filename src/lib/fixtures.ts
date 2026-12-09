@@ -1070,6 +1070,7 @@ export const events = (lang: Lang): EventsData => ({
 
 export const involve = (lang: Lang): InvolveData => ({
   title: INVOLVE_PAGE.title[lang],
+  image: null,
   kicker: INVOLVE_PAGE.kicker[lang],
   groups: INVOLVE_PAGE.groups.map((g) => ({
     _key: g._key,

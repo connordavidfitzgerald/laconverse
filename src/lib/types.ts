@@ -447,6 +447,7 @@ export interface EventsData {
 
 export interface InvolveData {
   title?: string | null;
+  image?: Img | null;
   kicker?: string | null;
   groups: { _key: string; title: string; links: Cta[] }[];
   seo?: Seo | null;

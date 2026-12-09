@@ -749,7 +749,8 @@ export const eventsPageType = defineType({
   ],
 });
 
-/* S'impliquer: every way to get involved, a few links per group. */
+/* S'impliquer: the hero image, then every way to get involved, a few links
+   per group (shown two-up). */
 export const involvePageType = defineType({
   name: "involvePage",
   title: "S’impliquer (get involved)",
@@ -757,7 +758,8 @@ export const involvePageType = defineType({
   icon: UsersIcon,
   fields: [
     title,
-    defineField({ name: "kicker", type: "localeString", description: "One line under the title." }),
+    defineField({ name: "image", type: "figure" }),
+    defineField({ name: "kicker", type: "localeString", description: "One line under the image." }),
     defineField({
       name: "groups",
       type: "array",

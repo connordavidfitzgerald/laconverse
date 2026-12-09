@@ -53,7 +53,7 @@ const videos = await getVideos(lang);
           id={v.slug}
           data-kind={v.kind ?? ""}
           lang={v.lang && v.lang !== lang ? v.lang : undefined}
-          class="group/slide relative h-(--slide-h) w-full max-w-[calc(var(--feed-h)*9/16)] snap-center snap-always overflow-hidden [--feed-h:calc(100svh-var(--header-h)-2*var(--feed-gap))] [--shrink:0.4] [--slide-h:var(--feed-h)] lg:[--slide-h:min(var(--feed-h),calc((100cqw-2*var(--spacing-margin)-var(--text-w)-2.5rem)*16/9))] lg:[--text-w:clamp(20rem,36cqw,36rem)] lg:flex lg:w-auto lg:max-w-none lg:items-start lg:gap-10 lg:overflow-visible"
+          class="group/slide relative h-(--slide-h) w-full sm:max-w-[calc(var(--feed-h)*9/16)] snap-center snap-always overflow-hidden [--feed-h:calc(100svh-var(--header-h)-2*var(--feed-gap))] [--shrink:0.4] [--slide-h:var(--feed-h)] lg:[--slide-h:min(var(--feed-h),calc((100cqw-2*var(--spacing-margin)-var(--text-w)-2.5rem)*16/9))] lg:[--text-w:clamp(20rem,36cqw,36rem)] lg:flex lg:w-auto lg:max-w-none lg:items-start lg:gap-10 lg:overflow-visible"
           data-slide
         >
           <div

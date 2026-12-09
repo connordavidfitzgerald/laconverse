@@ -49,7 +49,7 @@ const { coffee } = page;
   )}
 
   {page.intro && (
-    <p class="px-5 pt-20 text-copy font-bold leading-[1.15] tracking-[-0.03em] text-pretty lg:page-grid lg:px-page lg:pt-60">
+    <p class="px-5 pt-20 text-copy font-semibold leading-[1.15] tracking-[-0.03em] text-pretty lg:page-grid lg:px-page lg:pt-60">
       <span class="lg:col-span-6 lg:col-start-5">{page.intro}</span>
     </p>
   )}
@@ -64,7 +64,7 @@ const { coffee } = page;
       {x.text && (
         <p
           class:list={[
-            "text-copy font-bold leading-[1.15] tracking-[-0.03em] text-pretty lg:max-w-[75%]",
+            "text-copy font-semibold leading-[1.15] tracking-[-0.03em] text-pretty lg:max-w-[75%]",
             (x.image || x.videoUrl) && "mt-5 lg:mt-10",
           ]}
         >

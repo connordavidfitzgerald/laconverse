@@ -511,7 +511,7 @@ export const getEvents = (lang: Lang) =>
 export const getInvolve = (lang: Lang) =>
   load<InvolveData | null>(
     `*[_id == "involvePage"][0]{
-      "title": title[$lang], "kicker": kicker[$lang], "seo": ${SEO()},
+      "title": title[$lang], image ${IMG}, "kicker": kicker[$lang], "seo": ${SEO()},
       "groups": coalesce(groups[defined(title[$lang])]{
         _key, "title": title[$lang],
         "links": coalesce(links[defined(label[$lang])]${CTA("")}, [])

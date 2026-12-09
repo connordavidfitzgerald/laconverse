@@ -1,9 +1,11 @@
 ---
-/* S'impliquer: the title, then each way to get involved beside its
-   label, its links one per line (a link without a URL is plain text). No
-   Figma frame: built from the LabelRow pattern. */
-import LabelRow from "../components/LabelRow.astro";
+/* S'impliquer: the title, the hero image and the line under it (as About
+   opens), then the four ways to get involved two-up on the grid (cols 1–6
+   and 7–12), each a display title with Balados' yellow square over its
+   links, one per rule (a link without a URL is plain text). Phones stack
+   them. No Figma frame: built from About's and Balados' parts. */
 import PageTitle from "../components/PageTitle.astro";
+import Picture from "../components/Picture.astro";
 import Layout from "../layouts/Layout.astro";
 import { href, otherLang, t, type Lang } from "../i18n";
 import { getInvolve } from "../lib/content";
@@ -22,30 +24,50 @@ const title = page.title ?? s.involve;
   title={title}
   description={page.kicker}
   seo={page.seo}
+  image={page.image}
   alternate={href(otherLang(lang), "involve")}
 >
   <PageTitle>{title}</PageTitle>
-
-  <div class="flex flex-col gap-20 pb-20 lg:gap-30 lg:pb-30">
-    {page.groups.map((g) => (
-      <LabelRow label={g.title}>
-        <ul class="border-t border-ink">
-          {g.links.map((l) => (
-            <li class="border-b border-ink">
-              {l.url ? (
-                <a href={l.url} class="flex items-baseline justify-between gap-5 py-5 lg:py-8">
-                  <span class="display text-item">{l.label}</span>
-                  <span aria-hidden="true" class="nudge-x text-item">
-                    →
-                  </span>
-                </a>
-              ) : (
-                <p class="display py-5 text-item lg:py-8">{l.label}</p>
-              )}
-            </li>
-          ))}
-        </ul>
-      </LabelRow>
-    ))}
+  <div class="px-5 lg:px-page">
+    <Picture
+      img={page.image}
+      ratio={1648 / 924}
+      eager
+      sizes="100vw"
+      fill="var(--color-lilac)"
+      class="max-md:aspect-[4/3]!"
+    />
+    {page.kicker && (
+      <div class="prose-lead mt-5 lg:mt-10">
+        <p>{page.kicker}</p>
+      </div>
+    )}
   </div>
+
+  {page.groups.length > 0 && (
+    <ul class="grid gap-14 px-5 pt-20 pb-20 md:grid-cols-2 md:gap-x-5 lg:gap-x-10 lg:gap-y-30 lg:px-page lg:pt-60 lg:pb-30">
+      {page.groups.map((g) => (
+        <li>
+          <h2 class="display text-2xl leading-[0.95] text-balance lg:text-[2.25rem]">
+            <span aria-hidden="true" class="mr-[0.3em] inline-block size-[0.8em] bg-yellow"></span>
+            {g.title}
+          </h2>
+          <ul class="mt-5 border-t border-ink lg:mt-10">
+            {g.links.map((l) => (
+              <li class="border-b border-ink">
+                {l.url ? (
+                  <a href={l.url} class="group flex items-baseline justify-between gap-5 py-4 lg:py-5">
+                    <span class="prose-sans underline-offset-[0.2em] group-hover:underline">{l.label}</span>
+                    <span aria-hidden="true" class="nudge-x">→</span>
+                  </a>
+                ) : (
+                  <p class="prose-sans py-4 lg:py-5">{l.label}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  )}
 </Layout>

@@ -585,11 +585,11 @@
   }
 }
 
-/* Running copy in Inter Bold (Figma: ABOUT NEW values and principles bodies):
+/* Running copy in Inter Semi Bold (Figma: ABOUT NEW values and principles bodies):
    18px, tracked -3%, paragraphs a line apart. */
 @utility prose-sans {
   font-family: var(--font-sans);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.03em;
   font-size: 1.125rem;
   line-height: 1.15;
