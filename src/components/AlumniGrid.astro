@@ -2,7 +2,7 @@
 /* Four portraits with name and role (Figma: program pages' alumni row).
    Phones: two across. Only someone with a bio links to their page; the
    others are a plain card. `years` tags each card with the cohort years
-   CohortGrid filters on. */
+   CohortGrid filters on; `year`, if given, shows only that cohort. */
 import Picture from "./Picture.astro";
 import { href, type Lang } from "../i18n";
 import type { Person } from "../lib/types";
@@ -13,15 +13,20 @@ interface Props {
   /** Each person's cohort years, by slug (CohortGrid's filter). */
   years?: Map<string, number[]>;
   id?: string;
+  /** Show only this cohort year at first (CohortGrid's default). */
+  year?: number;
 }
-const { people, lang, years, id } = Astro.props;
+const { people, lang, years, id, year } = Astro.props;
 ---
 
 <ul id={id} class="grid grid-cols-2 gap-x-2.5 gap-y-5 md:grid-cols-4 lg:gap-x-10">
   {people.map((p) => {
     const Tag = p.bio?.trim() ? "a" : "div";
     return (
-      <li data-years={years?.get(p.slug)?.join(" ")}>
+      <li
+        data-years={years?.get(p.slug)?.join(" ")}
+        hidden={year !== undefined && !years?.get(p.slug)?.includes(year)}
+      >
         <Tag href={Tag === "a" ? href(lang, "author", p.slug) : undefined} class="group block">
           <Picture
             img={p.image}

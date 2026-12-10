@@ -1,7 +1,7 @@
 ---
 /* École Converse's alumni as AlumniGrid portraits, newest cohort first,
-   over a row of year buttons (“Tous 2025 2024 …”) that show one cohort at a
-   time. The current button is bold behind ExploreNav's yellow square. With
+   over a row of year buttons (“2025 2024 …”) that show one cohort at a
+   time, the latest at first. The current button is bold behind ExploreNav's yellow square. With
    `track`, only that track's cohorts count (a program page) and each card
    reads “Cohorte 2024”; without it, “MC Converse 2024”. */
 import AlumniGrid from "./AlumniGrid.astro";
@@ -49,27 +49,24 @@ const button =
         aria-label={s.filterByYear}
         class="mb-5 flex flex-wrap gap-x-5 gap-y-2.5 font-display text-copy font-medium uppercase leading-[1.05] lg:mb-10 lg:gap-x-8"
       >
-        {[
-          { value: "", label: s.all },
-          ...allYears.map((y) => ({ value: String(y), label: String(y) })),
-        ].map((b) => (
+        {allYears.map((y) => (
           <button
             type="button"
-            data-year={b.value}
+            data-year={y}
             aria-controls={id}
-            aria-pressed={b.value ? "false" : "true"}
+            aria-pressed={String(y === allYears[0])}
             class={button}
           >
             <span
               aria-hidden="true"
               class="hidden size-[0.53em] bg-yellow group-aria-pressed/f:block"
             ></span>
-            {b.label}
+            {y}
           </button>
         ))}
       </div>
     )}
-    <AlumniGrid people={list} lang={lang} years={years} id={id} />
+    <AlumniGrid people={list} lang={lang} years={years} id={id} year={allYears[0]} />
   </cohort-grid>
 )}
 
@@ -84,8 +81,7 @@ const button =
         b.addEventListener("click", () => {
           const year = b.dataset.year ?? "";
           for (const x of buttons) x.setAttribute("aria-pressed", String(x === b));
-          for (const li of items)
-            li.hidden = Boolean(year) && !(li.dataset.years ?? "").split(" ").includes(year);
+          for (const li of items) li.hidden = !(li.dataset.years ?? "").split(" ").includes(year);
         });
     }
   }

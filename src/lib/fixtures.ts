@@ -428,6 +428,15 @@ const PODS = [
       en: "A four-episode podcast where Neelam, Fatima, Alexey and Matteo talk about anger, unfiltered.",
       fr: "Ma colère et moi, c’est un podcast de 4 épisodes animé par Neelam, Fatima, Alexey et Matteo qui jasent de cette émotion-là sans filtre.",
     },
+    episodes: [],
+  },
+  {
+    slug: "elle-veut-elle-veut",
+    title: "Elle veut, elle veut",
+    description: {
+      en: "At the crossroads of media, social and cultural realities, Elle veut, elle veut explores the rise of masculinism and its impact on girls.",
+      fr: "Au croisement des réalités médiatiques, sociales et culturelles, Elle veut, elle veut explore la montée du masculinisme et ses impacts sur les filles.",
+    },
     episodes: [
       {
         title: "L’homme ou l’ours?",
@@ -454,15 +463,6 @@ const PODS = [
         duration: 1695,
       },
     ],
-  },
-  {
-    slug: "elle-veut-elle-veut",
-    title: "Elle veut, elle veut",
-    description: {
-      en: "At the crossroads of media, social and cultural realities, Elle veut, elle veut explores the rise of masculinism and its impact on girls.",
-      fr: "Au croisement des réalités médiatiques, sociales et culturelles, Elle veut, elle veut explore la montée du masculinisme et ses impacts sur les filles.",
-    },
-    episodes: [],
   },
   {
     slug: "pas-tout-montreal",
