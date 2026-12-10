@@ -122,6 +122,12 @@ const nav = [
       <Socials socials={settings.socials} variant="text" />
     </div>
 
+    <!-- Legal -->
+    <ul class="label col-span-3 flex flex-wrap gap-x-5 gap-y-1 text-sm lg:col-span-12">
+      <li><a href={href(lang, "privacy")} class="link-line">{s.privacy}</a></li>
+      <li><a href={href(lang, "dataProtection")} class="link-line">{s.dataProtection}</a></li>
+    </ul>
+
     <!-- Phones: the mark, full width, closing the footer -->
     <Logo class="col-span-3 block h-auto w-full lg:hidden" />
   </div>

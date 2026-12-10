@@ -15,8 +15,10 @@ interface Props {
   id?: string;
   /** Show only this cohort year at first (CohortGrid's default). */
   year?: number;
+  /** Show each person's role under their name (default true). */
+  showRole?: boolean;
 }
-const { people, lang, years, id, year } = Astro.props;
+const { people, lang, years, id, year, showRole = true } = Astro.props;
 ---
 
 <ul id={id} class="grid grid-cols-2 gap-x-2.5 gap-y-5 md:grid-cols-4 lg:gap-x-10">
@@ -36,7 +38,7 @@ const { people, lang, years, id, year } = Astro.props;
             imgClass={Tag === "a" ? "grayscale-0 group-hover:grayscale" : undefined}
           />
           <p class="label mt-2.5 text-sm leading-[0.95] lg:text-lg">{p.name}</p>
-          {p.role && <p class="label text-sm leading-[0.95] opacity-50 lg:text-lg">{p.role}</p>}
+          {showRole && p.role && <p class="label text-sm leading-[0.95] opacity-50 lg:text-lg">{p.role}</p>}
         </Tag>
       </li>
     );

@@ -35,6 +35,8 @@ const routes = {
   guide: { fr: "/s-outiller/:slug", en: "/en/resources/:slug" },
   events: { fr: "/se-reunir", en: "/en/events" },
   involve: { fr: "/s-impliquer", en: "/en/get-involved" },
+  privacy: { fr: "/politique-de-confidentialite", en: "/en/privacy-policy" },
+  dataProtection: { fr: "/protection-des-donnees", en: "/en/data-protection" },
 } as const;
 
 export type RouteKey = keyof typeof routes;
@@ -215,6 +217,8 @@ const strings = {
     cohorts: "The cohorts",
     cohort: "Cohort",
     filterByYear: "Filter by year",
+    privacy: "Privacy policy",
+    dataProtection: "Data protection",
   },
   fr: {
     skip: "Aller au contenu",
@@ -378,6 +382,8 @@ const strings = {
     cohorts: "Les cohortes",
     cohort: "Cohorte",
     filterByYear: "Filtrer par année",
+    privacy: "Politique de confidentialité",
+    dataProtection: "Protection des données",
   },
 } as const;
 

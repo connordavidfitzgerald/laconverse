@@ -4,7 +4,7 @@
    the lead across the page, a photo in cols 1–7 and the copy and button in
    cols 8–12, with the alumni of every cohort before it. Every block below
    the title is optional. */
-import CohortGrid from "../components/CohortGrid.astro";
+import CohortSections from "../components/CohortSections.astro";
 import PageTitle from "../components/PageTitle.astro";
 import Picture from "../components/Picture.astro";
 import Layout from "../layouts/Layout.astro";
@@ -111,7 +111,7 @@ const button = "btn btn-lilac press w-cols-3";
     </section>
   )}
 
-  <!-- Alumni: everyone from every cohort, newest first, with year buttons
+  <!-- Alumni: a section per cohort (track + year), newest first
        (No Figma frame: the approach's label over Program's alumni grid.) -->
   {page.alumni.length > 0 && (
     <section class="px-5 pt-20 lg:px-page lg:pt-30" aria-labelledby="alumni-title">
@@ -119,7 +119,7 @@ const button = "btn btn-lilac press w-cols-3";
         {s.ourAlumni}
       </h2>
       <div class="mt-5 lg:mt-10">
-        <CohortGrid people={page.alumni} lang={lang} id="ecole-alumni" />
+        <CohortSections people={page.alumni} lang={lang} />
       </div>
     </section>
   )}

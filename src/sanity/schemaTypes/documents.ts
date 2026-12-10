@@ -273,6 +273,13 @@ export const COHORT_TRACKS = [
   { title: "Podcasts", value: "balados" },
 ];
 
+/* Cohorts run twice a year from 2026: spring/summer, then fall/winter. */
+export const COHORT_SEASONS = [
+  { title: "S/S (spring/summer)", value: "ss" },
+  { title: "F/W (fall/winter)", value: "fw" },
+];
+export const SEASONS_FROM = 2026;
+
 /* Journalists, team members and collaborators — one record per person, shared
    by both languages; only the role and bio are translated. */
 export const personType = defineType({
@@ -323,12 +330,23 @@ export const personType = defineType({
               validation: (r) => r.required(),
             }),
             defineField({ name: "year", type: "number", validation: (r) => r.required() }),
+            defineField({
+              name: "season",
+              description: `Shown before the year (“S/S 2026”). From ${SEASONS_FROM} on.`,
+              type: "string",
+              options: { list: COHORT_SEASONS, layout: "radio", direction: "horizontal" },
+              hidden: ({ parent }) => !parent?.year || parent.year < SEASONS_FROM,
+            }),
           ],
           preview: {
-            select: { title: "track", subtitle: "year" },
-            prepare: ({ title, subtitle }) => ({
+            select: { title: "track", year: "year", season: "season" },
+            prepare: ({ title, year, season }) => ({
               title: COHORT_TRACKS.find((x) => x.value === title)?.title ?? title,
-              subtitle: subtitle ? String(subtitle) : undefined,
+              subtitle: year
+                ? [season === "ss" ? "S/S" : season === "fw" ? "F/W" : null, year]
+                    .filter(Boolean)
+                    .join(" ")
+                : undefined,
             }),
           },
         }),

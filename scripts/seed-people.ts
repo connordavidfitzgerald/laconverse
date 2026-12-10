@@ -138,6 +138,9 @@ const isEnglish = (text: string) =>
   (text.match(/\b(the|and|is|his|her|with|based|from)\b/gi)?.length ?? 0) >
   (text.match(/\b(le|la|les|et|est|une|un|des|du|avec)\b/gi)?.length ?? 0);
 
+/* Cohorts left off the site (track-year): their members lose the cohort. */
+const DROPPED = new Set(["journalisme-2020"]);
+
 let cohorts = 0;
 let bios = 0;
 for (const r of people) {
@@ -145,6 +148,10 @@ for (const r of people) {
   const track = r["Cohorte Class"];
   const year = Number(r["Cohorte Year"]);
   if (!d || !TRACKS.has(track) || !year) continue;
+  if (DROPPED.has(`${track}-${year}`)) {
+    tx.patch(d._id, (p) => p.unset([`cohorts[_key=="${track}-${year}"]`]));
+    continue;
+  }
   const set: Record<string, unknown> = {
     cohorts: [{ _key: `${track}-${year}`, _type: "cohort", track, year }],
   };

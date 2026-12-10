@@ -97,6 +97,8 @@ export interface Cohort {
   /** journalisme | mc-converse | balados */
   track: string;
   year: number;
+  /** From 2026: ss (spring/summer) | fw (fall/winter). */
+  season?: "ss" | "fw" | null;
 }
 
 export interface VideoCard {

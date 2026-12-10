@@ -64,8 +64,6 @@ const legacy = [
   ["/infolettre", "/", "/en"],
   ["/notre-financement", "/a-propos", "/en/about"],
   ["/prix-et-reconnaissances", "/a-propos", "/en/about"],
-  ["/politique-de-confidentialite", "/a-propos", "/en/about"],
-  ["/protection-des-donnees", "/a-propos", "/en/about"],
   ["/studio", "/studio-converse", "/en/studio-converse"],
   ["/en/a-propos", "", "/en/about"],
   ["/engagez-vous", "/s-impliquer", "/en/get-involved"],

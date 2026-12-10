@@ -1,0 +1,89 @@
+---
+/* École Converse's alumni, one section per cohort (“Balados 2026”,
+   “MC Converse 2025” …), newest year first; within a year, tracks follow
+   journalism, MC Converse, podcasts. From 2026 a cohort can carry a
+   season, shown before its year (“S/S 2026”), F/W ahead of S/S. Someone in several cohorts shows in
+   each. Figma: Frame 126 — the cohort's name (track over year) in cols
+   1–4, its portraits two columns each across cols 5–12, names only.
+   Phones stack the name over a two-across grid. Cards show first names
+   only; MC Converse 2023 shows the stage name in the record's
+   parentheses (“Haddy Camara (SteinZ)” → “SteinZ”). */
+import AlumniGrid from "./AlumniGrid.astro";
+import { t, type Lang } from "../i18n";
+import type { Person } from "../lib/types";
+
+interface Props {
+  people: Person[];
+  lang: Lang;
+}
+const { people, lang } = Astro.props;
+const s = t(lang);
+const TRACKS = ["journalisme", "mc-converse", "balados"];
+const trackName: Record<string, string> = {
+  journalisme: s.journalism,
+  "mc-converse": s.mcConverse,
+  balados: s.podcasts,
+};
+const rank = (track: string) => {
+  const i = TRACKS.indexOf(track);
+  return i < 0 ? TRACKS.length : i;
+};
+
+/* Within a year, newest season first: F/W, then S/S, then no season. */
+const SEASONS: Record<string, { label: string; rank: number }> = {
+  fw: { label: "F/W", rank: 0 },
+  ss: { label: "S/S", rank: 1 },
+};
+const seasonRank = (season?: string | null) => SEASONS[season ?? ""]?.rank ?? 2;
+
+type Section = { track: string; year: number; season?: string | null; people: Person[] };
+const cohorts = new Map<string, Section>();
+for (const p of people)
+  for (const c of p.cohorts ?? []) {
+    const k = `${c.track} ${c.season ?? ""} ${c.year}`;
+    const entry = cohorts.get(k) ?? { track: c.track, year: c.year, season: c.season, people: [] };
+    if (!entry.people.includes(p)) entry.people.push(p);
+    cohorts.set(k, entry);
+  }
+/* A name opening with a particle (“De Lafe”) is a stage name: kept whole. */
+const PARTICLES = new Set(["de", "da", "di", "du", "des", "la", "le", "van", "von", "el", "al"]);
+const firstName = (name: string) => {
+  const words = name.trim().split(/\s+/);
+  if (words.length > 1 && PARTICLES.has(words[0].toLowerCase())) return name.trim();
+  return words[0].replace(/[,;]+$/, "");
+};
+const stageName = (name: string) => name.match(/\(([^)]+)\)/)?.[1].trim() ?? firstName(name);
+const shortName = (track: string, year: number) =>
+  track === "mc-converse" && year === 2023 ? stageName : firstName;
+
+const sections = [...cohorts.values()]
+  .sort(
+    (a, b) =>
+      b.year - a.year || seasonRank(a.season) - seasonRank(b.season) || rank(a.track) - rank(b.track),
+  )
+  .map((c) => ({
+    ...c,
+    when: [c.season && SEASONS[c.season]?.label, c.year].filter(Boolean).join(" "),
+    people: c.people
+      .map((p) => ({ ...p, name: shortName(c.track, c.year)(p.name) }))
+      .sort((a, b) => a.name.localeCompare(b.name, lang)),
+  }));
+---
+
+<div class="flex flex-col gap-10 lg:gap-15">
+  {sections.map((c) => (
+    <section aria-label={`${trackName[c.track] ?? c.track} ${c.when}`} class="border-ink not-first:border-t not-first:pt-10 lg:page-grid lg:not-first:pt-15">
+      <h3 class="display mb-5 flex items-start gap-2.5 text-body leading-[0.95] lg:sticky lg:top-[calc(var(--header-h)+2.5rem)] lg:col-span-4 lg:mb-0 lg:self-start">
+        <span aria-hidden="true" class="mt-[0.2em] size-[0.53em] shrink-0 bg-yellow"></span>
+        <span>
+          {trackName[c.track] ?? c.track}
+          <br />
+          {c.when}
+        </span>
+      </h3>
+      <div class="lg:col-span-8 lg:col-start-5">
+        <AlumniGrid people={c.people} lang={lang} showRole={false} />
+      </div>
+    </section>
+  ))}
+</div>

@@ -74,7 +74,7 @@ const REF_AUTH_ALL = `"authors": coalesce(authors[]->{ name, "slug": slug.curren
 const PERSON_FIELDS = `name, "slug": slug.current, image ${IMG}, "role": role[$lang], "bio": coalesce(bio[$lang], bio.fr, bio.en), email`;
 const PERSON = `{ ${PERSON_FIELDS} }`;
 /* École Converse's alumni, with their cohorts for the year filter. */
-const COHORT_PERSON = `{ ${PERSON_FIELDS}, "cohorts": cohorts[defined(track) && defined(year)]{ track, year } }`;
+const COHORT_PERSON = `{ ${PERSON_FIELDS}, "cohorts": cohorts[defined(track) && defined(year)]{ track, year, season } }`;
 const IN_COHORT = `_type == "person" && count(cohorts[defined(track) && defined(year)]) > 0`;
 const BODY = `"body": body[$lang][]{ ..., _type == "figure" => ${IMG}, _type == "audio" => { ..., "src": file.asset->url } }`;
 const RICH = (field: string) => `${field}[$lang][]{ ..., _type == "figure" => ${IMG} }`;

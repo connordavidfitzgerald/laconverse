@@ -1,0 +1,43 @@
+---
+/* Legal pages linked from the footer (privacy policy, data protection). No
+   Figma frame: the page title, the lead in caps, then the sections in the
+   guide's reading column and article type. Copy lives in src/lib/legal.ts. */
+import PageTitle from "../components/PageTitle.astro";
+import Layout from "../layouts/Layout.astro";
+import { href, otherLang, type Lang } from "../i18n";
+import { getLegal, type LegalKey } from "../lib/legal";
+
+interface Props {
+  lang: Lang;
+  page: LegalKey;
+}
+const { lang, page: key } = Astro.props;
+const page = getLegal(key, lang);
+
+/* Split a paragraph on email addresses so each becomes a mailto link. */
+const emailRe = /([\w.+-]+@[\w-]+\.[\w.]+[a-z])/i;
+const parts = (text: string) =>
+  text.split(emailRe).map((part, i) => ({ text: part, email: i % 2 === 1 }));
+---
+
+<Layout lang={lang} title={page.title} description={page.lead} alternate={href(otherLang(lang), key)}>
+  <PageTitle>{page.title}</PageTitle>
+
+  <div class="px-5 pb-20 lg:grid lg:grid-cols-12 lg:gap-x-5 lg:px-page lg:pb-30">
+    <div class="lg:col-span-6 lg:col-start-4 lg:mx-auto lg:w-full lg:max-w-[42rem]">
+      {page.lead && <p class="prose-lead text-balance">{page.lead}</p>}
+      <div class="prose-article mt-10 leading-[1.5] tracking-[-0.01em] lg:text-[1.125rem]">
+        {page.sections.map((section) => (
+          <Fragment>
+            {section.heading && <h2>{section.heading}</h2>}
+            {section.paragraphs.map((p) => (
+              <p>
+                {parts(p).map((x) => (x.email ? <a href={`mailto:${x.text}`}>{x.text}</a> : x.text))}
+              </p>
+            ))}
+          </Fragment>
+        ))}
+      </div>
+    </div>
+  </div>
+</Layout>
