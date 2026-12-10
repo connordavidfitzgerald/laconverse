@@ -9,7 +9,8 @@
  *   - each person's École Converse cohorts (“Cohorte Class” + “Cohorte Year”),
  *     and their cohort bio where they have no bio yet;
  *   - People items missing from Sanity (with their portrait);
- *   - About's team and collaborators, in Webflow's team-page order. Anyone
+ *   - About's team and collaborators: the people pinned in ABOUT below.
+ *     Everyone else is still sorted into a group (team or collaborator). Anyone
  *     tied to École Converse (a cohort, or the ecole-converse tag) stays off
  *     About, unless they are active staff: they show on École Converse instead;
  *   - MC Converse's cohort track, so its page lists the MC cohorts.
@@ -225,12 +226,24 @@ const ranked = [...best.values()].sort(
 );
 const team = ranked.filter((c) => c.group === "team");
 const collaborators = ranked.filter((c) => c.group === "collaborator");
+/* About lists only these people, in this order (by key); everyone else keeps
+   their group but stays off the page. */
+const ABOUT = {
+  team: ["aya boucenna", "lela savic", "labib benslama", "nouri nesrouche", "nada khedidem"],
+  collaborators: ["maria gabriela aguzzi", "pablo a ortiz", "sonia ekiyor katimi"],
+};
+const pick = (keys: string[]) =>
+  keys.flatMap((k) => {
+    const c = best.get(k);
+    if (!c) console.warn(`About: no record for “${k}”`);
+    return c ? [c] : [];
+  });
 const refs = (list: Candidate[]) =>
   list.map((c) => ({ _key: c.doc._id.slice(-12), _type: "reference", _ref: c.doc._id }));
 
 const aboutIds = await sanity.fetch<string[]>(`*[_id in ["aboutPage", "drafts.aboutPage"]]._id`);
 for (const id of aboutIds)
-  tx.patch(id, (p) => p.set({ team: refs(team), collaborators: refs(collaborators) }));
+  tx.patch(id, (p) => p.set({ team: refs(pick(ABOUT.team)), collaborators: refs(pick(ABOUT.collaborators)) }));
 const listed = new Set(ranked.map((c) => c.doc._id));
 for (const c of ranked) tx.patch(c.doc._id, (p) => p.set({ group: c.group }));
 for (const d of await sanity.fetch<string[]>(`*[_type == "person" && defined(group)]._id`))
