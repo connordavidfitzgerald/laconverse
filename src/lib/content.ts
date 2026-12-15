@@ -144,8 +144,10 @@ export const getHome = (lang: Lang) =>
         count((page.topStories[]->)[${PUB}]) > 0 => (page.topStories[]->)[${PUB}]${ARTICLE_CARD},
         latest[1...7]
       ),
+      // The image is École Converse's own hero, so the two never drift apart.
       "ecole": page.ecole{
-        "title": title[$lang], "text": text[$lang], image ${IMG}
+        "title": title[$lang], "text": text[$lang],
+        "image": coalesce(*[_id == "laRelevePage"][0].image, image) ${IMG}
       },
       "seo": ${SEO("page.seo")},
       "videos": *[_type == "video" && ${VPUB}] | order(publishedAt desc)[0...8] ${VIDEO_CARD},
