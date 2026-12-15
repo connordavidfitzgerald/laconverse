@@ -4,7 +4,10 @@
 
    1. Newsletter: the pitch as its eyebrow, the email field under it.
    2. Navigation: every section at card-title size (`text-item`), two
-      columns, left of the newsletter from lg and first on phones.
+      columns, left of the newsletter from lg and first on phones. Below
+      sm the size follows the viewport so the longest label (« Notre
+      financement », ~7.4em wide) fits its column: (100vw − 60px) / 15,
+      capped at 28px.
    3. Utility: contact, socials and donate, each with a small
       eyebrow. Eyebrows and the bottom bar are Favorit Medium (tracked -1%),
       the only Medium in the footer, which is what separates labels from the
@@ -82,7 +85,7 @@ const eyebrow = "block font-display text-base leading-none font-medium uppercase
       <ul class="mt-4 columns-2 gap-x-5 lg:mt-5 lg:gap-x-col-gap">
         {nav.map((l) => (
           <li class="break-inside-avoid">
-            <a href={l.url} class="link-line label inline-block py-0.5 text-[1.75rem] whitespace-nowrap decoration-[3px] sm:text-item lg:text-[min(3.2vw,3rem)]">{l.label}</a>
+            <a href={l.url} class="link-line label inline-block py-0.5 text-[clamp(1rem,6.667vw_-_0.25rem,1.75rem)] whitespace-nowrap decoration-[3px] sm:text-item lg:text-[min(3.2vw,3rem)]">{l.label}</a>
           </li>
         ))}
       </ul>
