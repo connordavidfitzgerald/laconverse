@@ -40,22 +40,22 @@ const frame = "aspect-[1648/924] w-full max-md:aspect-[4/3]";
       <Picture
         img={page.image}
         ratio={1648 / 924}
-        sizes="100vw"
+        sizes="(min-width: 1360px) 1280px, 100vw"
         widths={[640, 960, 1280, 1920, 2560]}
         eager
-        class="max-md:aspect-[4/3]!"
+        class="hero-media max-md:aspect-[4/3]!"
       />
     ) : (
       <Image
         src={contactImage}
         alt=""
         widths={[640, 960, 1280, contactImage.width]}
-        sizes="100vw"
+        sizes="(min-width: 1360px) 1280px, 100vw"
         loading="eager"
-        class:list={[frame, "object-cover"]}
+        class:list={["hero-media", frame, "object-cover"]}
       />
     )}
-    <div class="prose-lead mt-5 lg:mt-10">
+    <div class="prose-lead mt-10 lg:mt-20">
       <p>{intro}</p>
     </div>
   </div>

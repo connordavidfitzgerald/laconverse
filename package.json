@@ -25,6 +25,7 @@
     "seed:copy": "tsx --env-file=.env scripts/seed-copy.ts",
     "seed:guides": "tsx --env-file=.env scripts/seed-guides.ts",
     "seed:people": "tsx --env-file=.env scripts/seed-people.ts",
+    "seed:drops": "tsx --env-file=.env scripts/seed-drops.ts",
     "tts": "tsx --env-file=.env scripts/tts/generate.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

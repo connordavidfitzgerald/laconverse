@@ -27,11 +27,11 @@ const intro = renderRichText(page.intro).replaceAll("♥", HEART);
       img={page.image}
       ratio={1648 / 924}
       eager
-      sizes="100vw"
+      sizes="(min-width: 1360px) 1280px, 100vw"
       fill="var(--color-yellow)"
-      class="max-md:aspect-[4/3]!"
+      class="hero-media max-md:aspect-[4/3]!"
     />
-    {intro && <div class="prose-lead mt-5 lg:mt-10" set:html={intro} />}
+    {intro && <div class="prose-lead mt-10 lg:mt-20" set:html={intro} />}
   </div>
 
   <DonateWidget lang={lang} data={page} class="px-5 pt-20 lg:px-page lg:pt-60" />
@@ -43,7 +43,7 @@ const intro = renderRichText(page.intro).replaceAll("♥", HEART);
     {page.sections.map((sec) => (
       <section class="px-5 lg:page-grid lg:px-page" aria-label={sec.label ?? undefined}>
         {sec.label && (
-          <h2 class="label pb-5 text-copy leading-[0.95] lg:col-span-4 lg:col-start-1 lg:pb-0 lg:pr-5">
+          <h2 class="subhead pb-5 lg:col-span-4 lg:col-start-1 lg:pb-0 lg:pr-5">
             {sec.label}
           </h2>
         )}

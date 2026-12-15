@@ -24,6 +24,7 @@ const routes = {
   podcast: { fr: "/balados/:slug", en: "/en/podcasts/:slug" },
   about: { fr: "/a-propos", en: "/en/about" },
   donate: { fr: "/donner", en: "/en/donate" },
+  funding: { fr: "/notre-financement", en: "/en/our-funding" },
   studio: { fr: "/studio-converse", en: "/en/studio-converse" },
   giveYourVoice: { fr: "/engagez-vous/donnez-votre-voix", en: "/en/get-involved/give-your-voice" },
   position: {
@@ -34,9 +35,11 @@ const routes = {
   resources: { fr: "/s-outiller", en: "/en/resources" },
   guide: { fr: "/s-outiller/:slug", en: "/en/resources/:slug" },
   events: { fr: "/se-reunir", en: "/en/events" },
-  involve: { fr: "/s-impliquer", en: "/en/get-involved" },
+  dialogues: { fr: "/se-reunir/les-dialogues", en: "/en/events/dialogues" },
+  drop: { fr: "/se-reunir/drop", en: "/en/events/drop" },
   privacy: { fr: "/politique-de-confidentialite", en: "/en/privacy-policy" },
   dataProtection: { fr: "/protection-des-donnees", en: "/en/data-protection" },
+  journalism: { fr: "/nos-pratiques-journalistiques", en: "/en/journalistic-practices" },
 } as const;
 
 export type RouteKey = keyof typeof routes;
@@ -94,6 +97,7 @@ const strings = {
     pause: "Pause",
     play: "Play",
     playVideo: "Play video",
+    video: "Video",
     back15: "Back 15 seconds",
     forward15: "Forward 15 seconds",
     speed: "Playback speed",
@@ -180,7 +184,6 @@ const strings = {
     resourcesBlurb:
       "Practical guides to help you through the steps, discover useful resources and make informed choices.",
     events: "Events",
-    involve: "Take part",
     studio: "Studio",
     giveNow: "Donate",
     openMenu: "Open menu",
@@ -189,6 +192,8 @@ const strings = {
     // Redesigned pages (2026)
     laConverse: "La Converse",
     explore: "Explore",
+    funding: "Our funding",
+    ourPartners: "Our partners",
     read: "Read",
     monthly: "Monthly",
     annually: "Annually",
@@ -218,7 +223,10 @@ const strings = {
     cohort: "Cohort",
     filterByYear: "Filter by year",
     privacy: "Privacy policy",
-    dataProtection: "Data protection",
+    dataProtection: "Data protection policy",
+    journalismPolicy: "Our journalistic practices",
+    chapters: "Chapters",
+    nextConversation: "Join the next conversation",
   },
   fr: {
     skip: "Aller au contenu",
@@ -263,6 +271,7 @@ const strings = {
     pause: "Pause",
     play: "Lecture",
     playVideo: "Lire la vidéo",
+    video: "Vidéo",
     back15: "Reculer de 15 secondes",
     forward15: "Avancer de 15 secondes",
     speed: "Vitesse de lecture",
@@ -346,7 +355,6 @@ const strings = {
     resourcesBlurb:
       "Des guides pratiques pour vous accompagner dans vos démarches, découvrir des ressources utiles, faire des choix éclairés.",
     events: "Se réunir",
-    involve: "S’impliquer",
     studio: "Studio",
     giveNow: "Je donne",
     openMenu: "Ouvrir le menu",
@@ -354,6 +362,8 @@ const strings = {
     comingSoonText: "Cette page arrive bientôt. D’ici là, écrivez-nous.",
     laConverse: "La Converse",
     explore: "Explorer",
+    funding: "Notre financement",
+    ourPartners: "Nos partenaires",
     read: "Voir",
     monthly: "Mensuel",
     annually: "Annuel",
@@ -383,7 +393,10 @@ const strings = {
     cohort: "Cohorte",
     filterByYear: "Filtrer par année",
     privacy: "Politique de confidentialité",
-    dataProtection: "Protection des données",
+    dataProtection: "Politique de protection des données",
+    journalismPolicy: "Nos pratiques journalistiques",
+    chapters: "Chapitres",
+    nextConversation: "Participez à la prochaine conversation",
   },
 } as const;
 

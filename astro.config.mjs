@@ -62,7 +62,8 @@ const legacy = [
   ["/je-donne", "/donner", "/en/donate"],
   ["/communaute-converse", "/donner", "/en/donate"],
   ["/infolettre", "/", "/en"],
-  ["/notre-financement", "/a-propos", "/en/about"],
+  // Live again; only the old English URL still moves.
+  ["/notre-financement", "/notre-financement", "/en/our-funding"],
   ["/prix-et-reconnaissances", "/a-propos", "/en/about"],
   ["/studio", "/studio-converse", "/en/studio-converse"],
   ["/en/a-propos", "", "/en/about"],

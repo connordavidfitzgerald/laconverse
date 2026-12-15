@@ -1,32 +1,38 @@
-/* The two legal pages linked from the footer: the privacy policy (terms and
-   conditions included) and the data protection notice. Static copy, both
+/* The policy pages linked from the footer: our journalistic practices
+   (copy in ./legal-journalism.ts), the privacy policy (terms and conditions
+   included) and the data protection notice. Static copy, both
    languages side by side; the view (src/views/Legal.astro) turns email
    addresses into mailto links. */
 import type { Lang } from "../i18n";
+import { journalism } from "./legal-journalism";
 
-export type LegalKey = "privacy" | "dataProtection";
+export type LegalKey = "privacy" | "dataProtection" | "journalism";
 
 export interface LegalSection {
   heading?: string;
-  paragraphs: string[];
+  /** A string is a paragraph; an array of strings is a bulleted list. */
+  paragraphs: (string | string[])[];
 }
 
 export interface LegalPage {
   title: string;
-  /** Short line under the title (shown in caps). */
+  /** Short line opening the text (shown in caps). */
   lead?: string;
+  /** Meta description when there is no lead. */
+  description?: string;
   sections: LegalSection[];
 }
 
 const pages: Record<LegalKey, Record<Lang, LegalPage>> = {
+  journalism,
   dataProtection: {
     en: {
-      title: "Data protection",
-      lead: "We are here to serve the community and keep you informed, not to collect your private information.",
+      title: "Data protection policy",
+      description: "We are here to serve the community and keep you informed, not to collect your private information.",
       sections: [
         {
           paragraphs: [
-            "It is important to us that our visitors understand what information is collected on our website, how it is used, and how we protect it. When you choose to visit our website, sign up for our newsletter, or subscribe to La Converse, you consent to the information below being shared with us.",
+            "We are here to serve the community and keep you informed, not to collect your private information. It is important to us that our visitors understand what information is collected on our website, how it is used, and how we protect it. When you choose to visit our website, sign up for our newsletter, or subscribe to La Converse, you consent to the information below being shared with us.",
           ],
         },
         {
@@ -46,21 +52,18 @@ const pages: Record<LegalKey, Record<Lang, LegalPage>> = {
           paragraphs: [
             "Usage data is collected automatically when you use the website. This information is also collected through newsletters, donations, and subscriptions to La Converse. Some personal information is not mandatory and does not require your information, which means you are not required to provide it.",
             "It is important to note that your private information will not be shared with any third party without your consent. We may disclose to members of our organization the user data they need to carry out their duties as part of their job.",
+            "Do you have any questions? Send an email to info@laconverse.com.",
           ],
-        },
-        {
-          heading: "Questions?",
-          paragraphs: ["Do you have any questions? Send an email to info@laconverse.com."],
         },
       ],
     },
     fr: {
-      title: "Protection des données",
-      lead: "Nous sommes là pour servir la communauté et vous informer, pas pour recueillir vos renseignements personnels.",
+      title: "Politique de protection des données",
+      description: "Nous sommes là pour servir la communauté et vous informer, pas pour recueillir vos renseignements personnels.",
       sections: [
         {
           paragraphs: [
-            "Il est important pour nous que nos visiteur·euse·s comprennent quels renseignements sont recueillis sur notre site, comment ils sont utilisés et comment nous les protégeons. En choisissant de visiter notre site, de vous inscrire à notre infolettre ou de vous abonner à La Converse, vous consentez à ce que les renseignements ci-dessous nous soient transmis.",
+            "Nous sommes là pour servir la communauté et vous informer, pas pour recueillir vos renseignements personnels. Il est important pour nous que nos visiteur·euse·s comprennent quels renseignements sont recueillis sur notre site, comment ils sont utilisés et comment nous les protégeons. En choisissant de visiter notre site, de vous inscrire à notre infolettre ou de vous abonner à La Converse, vous consentez à ce que les renseignements ci-dessous nous soient transmis.",
           ],
         },
         {
@@ -80,11 +83,8 @@ const pages: Record<LegalKey, Record<Lang, LegalPage>> = {
           paragraphs: [
             "Des données d’utilisation sont recueillies automatiquement lorsque vous utilisez le site. Ces renseignements sont aussi recueillis par l’entremise de l’infolettre, des dons et des abonnements à La Converse. Certains renseignements personnels sont facultatifs : vous n’êtes pas tenu·e de les fournir.",
             "Il est important de noter que vos renseignements personnels ne seront communiqués à aucun tiers sans votre consentement. Nous pouvons communiquer aux membres de notre organisation les données d’utilisateur·rice·s dont ils et elles ont besoin pour exercer leurs fonctions.",
+            "Vous avez des questions? Écrivez-nous à info@laconverse.com.",
           ],
-        },
-        {
-          heading: "Des questions?",
-          paragraphs: ["Vous avez des questions? Écrivez-nous à info@laconverse.com."],
         },
       ],
     },
@@ -93,7 +93,7 @@ const pages: Record<LegalKey, Record<Lang, LegalPage>> = {
   privacy: {
     en: {
       title: "Privacy policy",
-      lead: "Privacy policy, terms and conditions of La Converse",
+      description: "Privacy policy, terms and conditions of La Converse",
       sections: [
         {
           paragraphs: [
@@ -191,7 +191,7 @@ const pages: Record<LegalKey, Record<Lang, LegalPage>> = {
     },
     fr: {
       title: "Politique de confidentialité",
-      lead: "Politique de confidentialité et conditions d’utilisation de La Converse",
+      description: "Politique de confidentialité et conditions d’utilisation de La Converse",
       sections: [
         {
           paragraphs: [

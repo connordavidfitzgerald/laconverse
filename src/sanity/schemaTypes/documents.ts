@@ -736,6 +736,7 @@ export const submissionType = defineType({
           { title: "Written story", value: "text" },
           { title: "Application", value: "application" },
           { title: "Program sign-up", value: "program" },
+          { title: "Event sign-up", value: "event" },
           { title: "Contact", value: "contact" },
         ],
       },

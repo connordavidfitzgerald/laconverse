@@ -27,9 +27,9 @@ const title = page.title ?? "Studio Converse";
 >
   <PageTitle>{title}</PageTitle>
   <div class="px-5 lg:px-page">
-    <Picture img={page.image} ratio={1649 / 927} eager sizes="100vw" class="max-md:aspect-[4/3]!" />
+    <Picture img={page.image} ratio={1649 / 927} eager sizes="(min-width: 1360px) 1280px, 100vw" class="hero-media max-md:aspect-[4/3]!" />
     {(page.kicker || page.intro) && (
-      <div class="mt-5 lg:mt-10">
+      <div class="mt-10 lg:mt-20">
         {page.kicker && <p class="display text-lead">{page.kicker}</p>}
         {page.intro && (
           <div class:list={["prose-lead", page.kicker && "mt-[1em]"]}>

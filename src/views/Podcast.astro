@@ -48,9 +48,12 @@ const player = (id: string, title: string) =>
         sizes="(min-width: 1024px) 30vw, 70vw"
         class="mx-auto w-[70%] lg:col-span-4 lg:col-start-5 lg:w-full"
       />
+      {/* Intro: set like École Converse's “C'est quoi”: “About” in cols 1–4,
+          the text in the same style in cols 5–12. Phones stack them. */}
       {podcast.intro && (
-        <div class="prose-lead mt-10 lg:col-span-12 lg:mt-30">
-          <p>{podcast.intro}</p>
+        <div class="mt-10 lg:col-span-12 lg:mt-30 lg:grid lg:grid-cols-subgrid">
+          <h2 class="subhead lg:col-span-4">{s.about}</h2>
+          <p class="subhead mt-5 whitespace-pre-line max-lg:text-[1.25rem] lg:col-span-8 lg:col-start-5 lg:mt-0">{podcast.intro}</p>
         </div>
       )}
     </div>

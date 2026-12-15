@@ -388,6 +388,14 @@ export interface IndexEntry {
   a: PersonRef[];
 }
 
+export interface FundingData {
+  title?: string | null;
+  introTitle?: string | null;
+  intro?: RichText | null;
+  partners: { _key?: string; name: string; url?: string | null; logo?: Img | null }[];
+  seo?: Seo | null;
+}
+
 export interface DonateData {
   title?: string | null;
   image?: Img | null;
@@ -453,23 +461,34 @@ export interface PodcastsPageData {
 export interface EventsData {
   title?: string | null;
   kicker?: string | null;
-  coffee?: { title?: string | null; text?: string | null; cta?: Cta | null } | null;
-  intro?: string | null;
-  initiatives: {
-    _key: string;
-    title: string;
-    text?: string | null;
-    image?: Img | null;
-    videoUrl?: string | null;
-    cta?: Cta | null;
-  }[];
   seo?: Seo | null;
 }
 
-export interface InvolveData {
+/** Les dialogues and DROP: each its own page, listed on Se réunir. */
+export type InitiativeId = "dialogues" | "drop";
+
+export interface InitiativeData {
+  title?: string | null;
+  /** The grey line under the title on Se réunir. */
+  tagline?: string | null;
+  image?: Img | null;
+  /** Paragraphs split on blank lines. */
+  text?: string | null;
+  /** The sign-up box: shown while the date is today or later. */
+  nextEvent?: { title?: string | null; date?: string | null } | null;
+  /** The linked series' stories, newest first. */
+  articles: ArticleCard[];
+  /** DROP only: its episodes, highest number first. */
+  drops?: Drop[];
+  seo?: Seo | null;
+}
+
+export interface Drop {
+  _key: string;
+  number: number;
+  /** The theme; the French one stands in where there is no translation. */
   title?: string | null;
   image?: Img | null;
-  kicker?: string | null;
-  groups: { _key: string; title: string; links: Cta[] }[];
-  seo?: Seo | null;
+  /** Mux playback ID; none while the video isn't in yet. */
+  playbackId?: string | null;
 }

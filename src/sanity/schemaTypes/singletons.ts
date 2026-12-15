@@ -10,6 +10,7 @@ import { PinIcon } from "@sanity/icons/Pin";
 import { MicrophoneIcon } from "@sanity/icons/Microphone";
 import { CalendarIcon } from "@sanity/icons/Calendar";
 import { BookIcon } from "@sanity/icons/Book";
+import { BillIcon } from "@sanity/icons/Bill";
 
 /* One document per page, shared by both languages, with a fixed ID (the type
    name) that the Studio structure opens directly and the frontend fetches.
@@ -267,6 +268,14 @@ export const aboutPageType = defineType({
               to: [{ type: "series" }],
               hidden: ({ parent }) => parent?.kind !== "series",
             }),
+            defineField({
+              name: "picks",
+              title: "Only these articles",
+              description: "Optional. Leave empty to list every article in the series, newest first.",
+              type: "array",
+              of: [defineArrayMember({ type: "reference", to: [{ type: "article" }] })],
+              hidden: ({ parent }) => parent?.kind !== "series",
+            }),
             defineField({ name: "body", type: "localeRichText" }),
           ],
           preview: { select: { title: "title.fr", subtitle: "kind" } },
@@ -513,6 +522,45 @@ export const contactPageType = defineType({
   ],
 });
 
+export const fundingPageType = defineType({
+  name: "fundingPage",
+  title: "Our funding",
+  type: "document",
+  icon: BillIcon,
+  fields: [
+    title,
+    defineField({
+      name: "introTitle",
+      title: "Intro title",
+      type: "localeString",
+      description: "Beside the intro, on the left.",
+    }),
+    defineField({ name: "intro", type: "localeRichText" }),
+    defineField({
+      name: "partners",
+      description: "Shown three across, each logo centred in a grey square, in this order.",
+      type: "array",
+      of: [
+        defineArrayMember({
+          name: "partner",
+          type: "object",
+          fields: [
+            defineField({ name: "name", type: "string", validation: (r) => r.required() }),
+            defineField({ name: "url", title: "Link", type: "url" }),
+            defineField({
+              name: "logo",
+              type: "image",
+              description: "A transparent PNG or SVG reads best on the grey.",
+            }),
+          ],
+          preview: { select: { title: "name", media: "logo" } },
+        }),
+      ],
+    }),
+    seo,
+  ],
+});
+
 export const donatePageType = defineType({
   name: "donatePage",
   title: "Donate",
@@ -710,7 +758,8 @@ export const podcastsPageType = defineType({
   ],
 });
 
-/* Se réunir: the coffee with a journalist, then the community initiatives. */
+/* Se réunir: the title over Les dialogues and DROP, which each have their own
+   document (dialoguesPage, dropPage) and page. */
 export const eventsPageType = defineType({
   name: "eventsPage",
   title: "Se réunir (events)",
@@ -718,68 +767,108 @@ export const eventsPageType = defineType({
   icon: CalendarIcon,
   fields: [
     title,
-    defineField({ name: "kicker", type: "localeString", description: "One line under the title." }),
-    defineField({
-      name: "coffee",
-      title: "Coffee with a journalist",
-      type: "object",
-      fields: [title, text, cta()],
-    }),
-    defineField({ name: "intro", title: "Initiatives intro", type: "localeText" }),
-    defineField({
-      name: "initiatives",
-      description: "Les dialogues, DROP…",
-      type: "array",
-      of: [
-        defineArrayMember({
-          name: "initiative",
-          type: "object",
-          fields: [
-            title,
-            defineField({ name: "image", type: "figure" }),
-            defineField({ name: "videoUrl", title: "Or a video (YouTube URL)", type: "url" }),
-            text,
-            cta(),
-          ],
-          preview: { select: { title: "title.fr", subtitle: "text.fr", media: "image" } },
-        }),
-      ],
-    }),
+    defineField({ name: "kicker", type: "localeString", description: "Search and share description." }),
     seo,
   ],
 });
 
-/* S'impliquer: the hero image, then every way to get involved, a few links
-   per group (shown two-up). */
-export const involvePageType = defineType({
-  name: "involvePage",
-  title: "S’impliquer (get involved)",
-  type: "document",
-  icon: UsersIcon,
-  fields: [
-    title,
-    defineField({ name: "image", type: "figure" }),
-    defineField({ name: "kicker", type: "localeString", description: "One line under the image." }),
-    defineField({
-      name: "groups",
-      type: "array",
-      of: [
-        defineArrayMember({
-          name: "group",
-          type: "object",
-          fields: [
-            title,
-            defineField({
-              name: "links",
-              description: "A link without a URL shows as plain text.",
-              type: "array",
-              of: [defineArrayMember({ type: "localeCta" })],
-            }),
-          ],
-          preview: { select: { title: "title.fr" } },
-        }),
-      ],
-    }),
-    seo,
-  ],
-});
+/* Les dialogues and DROP: one page each under Se réunir, with its image and
+   tagline (also shown on Se réunir), the sign-up for the next session, and
+   the stories of a series. */
+const initiativePage = (
+  name: string,
+  pageTitle: string,
+  icon: typeof CalendarIcon,
+  extra: ReturnType<typeof defineField>[] = [],
+) =>
+  defineType({
+    name,
+    title: pageTitle,
+    type: "document",
+    icon,
+    fields: [
+      title,
+      defineField({
+        name: "tagline",
+        type: "localeString",
+        description: "The grey line under the title on Se réunir.",
+      }),
+      defineField({ name: "image", type: "figure" }),
+      defineField({
+        name: "text",
+        type: "localeText",
+        description: "Leave a blank line between paragraphs.",
+      }),
+      defineField({
+        name: "nextEvent",
+        title: "Next session",
+        type: "object",
+        description:
+          "The yellow sign-up box. It shows until the date has passed; sign-ups land in the Inbox.",
+        fields: [
+          defineField({
+            name: "title",
+            type: "localeString",
+            description: "Defaults to “Participez à la prochaine conversation”.",
+          }),
+          defineField({ name: "date", type: "date" }),
+        ],
+      }),
+      defineField({
+        name: "series",
+        type: "reference",
+        to: [{ type: "series" }],
+        description: "Its stories are listed at the bottom of the page.",
+      }),
+      ...extra,
+      seo,
+    ],
+  });
+
+export const dialoguesPageType = initiativePage("dialoguesPage", "Les dialogues", CalendarIcon);
+
+/* DROP's own episodes: a numbered grid, newest first, each poster opening its
+   video. A drop with no video yet shows as its poster alone. */
+export const dropPageType = initiativePage("dropPage", "DROP", MicrophoneIcon, [
+  defineField({
+    name: "drops",
+    type: "array",
+    description: "Shown newest (highest number) first, whatever the order here.",
+    of: [
+      defineArrayMember({
+        name: "drop",
+        type: "object",
+        fields: [
+          defineField({
+            name: "number",
+            type: "number",
+            validation: (r) => r.required().integer().positive(),
+          }),
+          defineField({
+            name: "title",
+            type: "localeString",
+            description: "The theme, shown after the number: “DROP VIII : Jeunesse au pouvoir”.",
+          }),
+          defineField({
+            name: "image",
+            title: "Poster",
+            type: "figure",
+            description: "Without one, a frame of the video stands in.",
+          }),
+          defineField({
+            name: "video",
+            type: "mux.video",
+            description: "Plays when the poster is clicked.",
+          }),
+        ],
+        preview: {
+          select: { number: "number", title: "title.fr", media: "image" },
+          prepare: ({ number, title, media }) => ({
+            title: `DROP ${number ?? "?"}${title ? ` : ${title}` : ""}`,
+            media,
+          }),
+        },
+      }),
+    ],
+  }),
+]);

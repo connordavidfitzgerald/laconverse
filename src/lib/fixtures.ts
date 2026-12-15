@@ -10,8 +10,10 @@ import type {
   Category,
   ContactData,
   DonateData,
+  FundingData,
   EventsData,
-  InvolveData,
+  InitiativeData,
+  InitiativeId,
   PodcastsPageData,
   StudioData,
   GiveYourVoiceData,
@@ -35,8 +37,9 @@ import {
   DONATE,
   ECOLE,
   EVENTS_PAGE,
+  FUNDING,
+  INITIATIVES,
   HOME_ECOLE,
-  INVOLVE_PAGE,
   MUSIC_VIDEOS,
   PODCASTS_PAGE,
   PROGRAM_COPY,
@@ -1053,6 +1056,14 @@ export const contact = (lang: Lang): ContactData => {
   };
 };
 
+export const funding = (lang: Lang): FundingData => ({
+  title: FUNDING.title[lang],
+  introTitle: FUNDING.introTitle[lang],
+  intro: rich(FUNDING.intro[lang]),
+  partners: FUNDING.partners.map(({ name, url }) => ({ name, url, logo: null })),
+  seo: null,
+});
+
 export const donate = (lang: Lang): DonateData => {
   const en = lang === "en";
   return {
@@ -1119,31 +1130,20 @@ export const podcastsPage = (lang: Lang): PodcastsPageData => {
 export const events = (lang: Lang): EventsData => ({
   title: EVENTS_PAGE.title[lang],
   kicker: EVENTS_PAGE.kicker[lang],
-  coffee: {
-    title: EVENTS_PAGE.coffee.title[lang],
-    text: EVENTS_PAGE.coffee.text[lang],
-    cta: { label: EVENTS_PAGE.coffee.cta.label[lang], url: EVENTS_PAGE.coffee.cta.url[lang] },
-  },
-  intro: EVENTS_PAGE.intro[lang],
-  initiatives: EVENTS_PAGE.initiatives.map((x) => ({
-    _key: x._key,
-    title: x.title[lang],
-    text: x.text?.[lang] ?? null,
-    image: null,
-    videoUrl: null,
-    cta: x.cta ? { label: x.cta.label[lang], url: x.cta.url[lang] } : null,
-  })),
   seo: null,
 });
 
-export const involve = (lang: Lang): InvolveData => ({
-  title: INVOLVE_PAGE.title[lang],
-  image: null,
-  kicker: INVOLVE_PAGE.kicker[lang],
-  groups: INVOLVE_PAGE.groups.map((g) => ({
-    _key: g._key,
-    title: g.title[lang],
-    links: g.links.map((l) => ({ label: l.label[lang], url: l.url?.[lang] ?? null })),
-  })),
-  seo: null,
-});
+export const initiative = (lang: Lang, id: InitiativeId): InitiativeData => {
+  const x = INITIATIVES[id];
+  return {
+    title: x.title[lang],
+    tagline: x.tagline[lang],
+    image: null,
+    text: x.text?.[lang] ?? null,
+    nextEvent: x.nextEvent,
+    // Only the series' own stories belong here, and the fixtures have no series.
+    articles: [],
+    drops: [],
+    seo: null,
+  };
+};

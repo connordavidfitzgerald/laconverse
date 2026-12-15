@@ -130,6 +130,33 @@ const DONATE_LEAD: L<string> = {
   en: "Every contribution brings us closer to a stronger, more independent media outlet, able to keep doing its work for the long term.",
 };
 
+/* Notre financement: the intro over the partner logos. */
+export const FUNDING = {
+  title: { fr: "Notre financement", en: "Our funding" } as L<string>,
+  introTitle: { fr: "À propos", en: "About" } as L<string>,
+  intro: {
+    fr: [
+      "La Converse bénéficie du soutien de fondations philanthropiques, de programmes de financement public et de donateurs individuels. Nous générons également des revenus autonomes grâce à nos conférences, nos formations et à la location du Studio Converse.",
+      "Nous remercions les organisations qui contribuent à rendre notre travail possible. Leur soutien financier ne leur confère aucun droit de regard sur nos décisions éditoriales.",
+    ],
+    en: [
+      "La Converse is supported by philanthropic foundations, public funding programs and individual donors. We also generate our own revenue through our conferences, our training programs and rentals of Studio Converse.",
+      "We thank the organizations that help make our work possible. Their financial support gives them no say in our editorial decisions.",
+    ],
+  } as L<Para[]>,
+  /* In display order; `file` is the logo's name in the folder the seed
+     script reads (scripts/seed-funding.ts). */
+  partners: [
+    { name: "Fondation McConnell", url: "https://mcconnellfoundation.ca", file: "Fondation McConnell.png" },
+    { name: "Fondation familiale Trottier", url: "https://www.trottierfoundation.com", file: "Copy_of_TFF_Logo.png" },
+    { name: "Fondation Inspirit", url: "https://inspiritfoundation.org", file: "Fondation Inspirit.png" },
+    { name: "Patrimoine canadien", url: "https://www.canada.ca/fr/patrimoine-canadien.html", file: "2560px-Patrimoine_Canada.svg.png" },
+    { name: "Ville de Montréal", url: "https://montreal.ca", file: "ville-de-montreal-logo-EB06C016EC-seeklogo.com.png" },
+    { name: "Google News Initiative", url: "https://newsinitiative.withgoogle.com", file: "Google_NewsInitiative_Lockup_FullColor_Stacked@4x.webp" },
+    { name: "Catapulte", url: null, file: "Catapulte.svg" },
+  ] as { name: string; url: string | null; file: string }[],
+};
+
 export const DONATE = {
   support: { title: { fr: "Soutenir La Converse", en: "Support La Converse" }, text: DONATE_LEAD },
   intro: {
@@ -549,102 +576,35 @@ export const EVENTS_PAGE = {
     fr: "Des espaces pour se rencontrer, échanger et agir ensemble.",
     en: "Spaces to meet, talk and act together.",
   },
-  coffee: {
-    title: { fr: "Partagez vos réalités avec nous", en: "Share your realities with us" },
-    text: {
-      fr: "Les conversations qui comptent le plus dans la vie sont parfois partagées autour d’un café. C’est pourquoi La Converse croit au pouvoir d’humaniser les échanges entre la communauté et le journalisme. Autour d’un café, nous laissons la parole libre aux gens qui souhaitent s’exprimer et qui veulent faire lever le voile sur leur réalité.",
-      en: "The conversations that matter most in life are sometimes shared over a coffee. That’s why La Converse believes in the power of making exchanges between the community and journalism more human. Over a coffee, we give the floor to people who want to speak up and lift the veil on their reality.",
-    },
-    cta: {
-      label: { fr: "Prenez un café avec un journaliste", en: "Have a coffee with a journalist" },
-      url: to("contact"),
-    },
-  },
-  intro: {
-    fr: "Découvrez les initiatives communautaires de La Converse : DROP, les dialogues, les rencontres et les événements qui rapprochent les gens autour d’enjeux qui les concernent.",
-    en: "Discover La Converse’s community initiatives: DROP, dialogues, meetups and events that bring people together around the issues that concern them.",
-  },
-  initiatives: [
-    {
-      _key: "dialogues",
-      title: { fr: "Les dialogues de La Converse", en: "La Converse’s dialogues" },
-      text: {
-        fr: "Comprendre les besoins d’une communauté invisibilisée et créer des relations de confiance sont au cœur des dialogues de La Converse. Ce cercle de partage est un groupe orienté dans lequel tout le monde présent est invité à s’ouvrir sur leurs préoccupations. Un à un, les participants se confient sur les enjeux sociaux qui touchent les communautés de près ou de loin.",
-        en: "Understanding the needs of an invisibilized community and building relationships of trust are at the heart of La Converse’s dialogues. This sharing circle is a guided group in which everyone present is invited to open up about their concerns. One by one, participants talk about the social issues that affect communities, closely or from afar.",
-      },
-      cta: null,
-    },
-    {
-      _key: "drop",
-      title: { fr: "DROP", en: "DROP" },
-      text: null,
-      cta: {
-        label: { fr: "Joignez-vous à nos discussions", en: "Join our discussions" },
-        url: to("contact"),
-      },
-    },
-  ],
 };
 
-/* ---- S'impliquer -------------------------------------------------------- */
+export const INITIATIVES = {
+  dialogues: {
+    title: { fr: "Les dialogues", en: "Dialogues" },
+    tagline: {
+      fr: "Des espaces de dialogues pour et par les communautés",
+      en: "Spaces for dialogue, for and by communities",
+    },
+    text: {
+      fr: "Comprendre les besoins d’une communauté invisibilisée et créer des relations de confiance sont au cœur des dialogues de La Converse. Ce cercle de partage est un groupe orienté dans lequel tout le monde présent est invité à s’ouvrir sur leurs préoccupations.\n\nUn à un, les participants se confient sur les enjeux sociaux qui touchent les communautés de près ou de loin.",
+      en: "Understanding the needs of an invisibilized community and building relationships of trust are at the heart of La Converse’s dialogues. This sharing circle is a guided group in which everyone present is invited to open up about their concerns.\n\nOne by one, participants talk about the social issues that affect communities, closely or from afar.",
+    },
+    nextEvent: { title: null, date: "2027-01-10" },
+  },
+  drop: {
+    title: { fr: "DROP", en: "DROP" },
+    tagline: { fr: "Concours de rap engagé", en: "A socially engaged rap contest" },
+    text: {
+      fr: "DROP, c’est le concours de rap engagé de La Converse. À chaque édition, des rappeurs et rappeuses de Montréal ont 16 mesures pour raconter ce qu’ils vivent, sur un thème et un beat imposés.\n\nViens avec ton texte prêt : le jury t’aide à l’améliorer, puis tu le fais entendre. Il récompense le meilleur texte, le meilleur flow et la meilleure écoute des critiques.\n\nLe ou la gagnant·e repart avec 150 $ et une diffusion sur nos réseaux.",
+      en: "DROP is La Converse’s socially engaged rap contest. Each edition, Montreal rappers get 16 bars to tell their story, on a set theme and a set beat.\n\nCome with your verse ready: the jury helps you sharpen it, then you perform it. They reward the best lyrics, the best flow and who takes feedback best.\n\nThe winner takes home $150 and a feature on our channels.",
+    },
+    nextEvent: { title: null, date: "2027-01-10" },
+  },
+} as const;
+
+/* ---- Links ------------------------------------------------------------- */
 
 const link = (fr: string, en: string, url: L<string> | null) => ({ label: { fr, en }, url });
-
-export const INVOLVE_PAGE = {
-  title: { fr: "S’impliquer", en: "Get involved" },
-  kicker: {
-    fr: "Toutes les façons de s’impliquer auprès de La Converse et de sa communauté.",
-    en: "All the ways to get involved with La Converse and its community.",
-  },
-  groups: [
-    {
-      _key: "journalism",
-      title: { fr: "Contribuer à notre journalisme", en: "Contribute to our journalism" },
-      links: [
-        link("Proposer un sujet", "Pitch a story", to("contact")),
-        link("Transmettre une information", "Share a tip", to("contact")),
-        link("Participer à un reportage", "Take part in a story", to("contact")),
-      ],
-    },
-    {
-      _key: "collaborate",
-      title: { fr: "Collaborer avec La Converse", en: "Work with La Converse" },
-      links: [
-        link(
-          "Rejoindre le bassin de journalistes et pigistes",
-          "Join our pool of journalists and freelancers",
-          to("giveYourVoice"),
-        ),
-        link(
-          "Proposer une collaboration communautaire",
-          "Propose a community collaboration",
-          to("contact"),
-        ),
-      ],
-    },
-    {
-      _key: "time",
-      title: { fr: "Donner de son temps", en: "Give your time" },
-      links: [
-        link("Traduction", "Translation", to("contact")),
-        link("Événements", "Events", to("events")),
-        link("Mentorat", "Mentoring", to("contact")),
-      ],
-    },
-    {
-      _key: "support",
-      title: { fr: "Soutenir notre mission", en: "Support our mission" },
-      links: [
-        link("Faire un don", "Donate", to("donate")),
-        link("S’abonner à l’infolettre", "Subscribe to the newsletter", {
-          fr: "#newsletter-email",
-          en: "#newsletter-email",
-        }),
-        link("Partager nos reportages", "Share our stories", to("search")),
-      ],
-    },
-  ],
-};
 
 /* ---- À propos ----------------------------------------------------------- */
 

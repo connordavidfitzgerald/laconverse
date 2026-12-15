@@ -14,8 +14,10 @@ import type {
   Category,
   ContactData,
   DonateData,
+  FundingData,
   EventsData,
-  InvolveData,
+  InitiativeData,
+  InitiativeId,
   PodcastsPageData,
   StudioData,
   TaxonomyPage,
@@ -466,7 +468,10 @@ export const getAbout = (lang: Lang) =>
       "collaborators": coalesce(collaborators[]->${PERSON}, []),
       "sections": coalesce(sections[defined(title[$lang])]{
         _key, "title": title[$lang], kind, "body": ${RICH("body")},
-        "articles": select(kind == "series" => *[_type == "article" && ${PUB} && series._ref == ^.series._ref] | order(publishedAt desc) ${ARTICLE_CARD}),
+        "articles": select(
+          kind == "series" && count(picks) > 0 => picks[defined(@->slug[$lang].current)]->${ARTICLE_CARD},
+          kind == "series" => *[_type == "article" && ${PUB} && series._ref == ^.series._ref] | order(publishedAt desc) ${ARTICLE_CARD}
+        ),
         "positions": select(kind == "positions" => *[_type == "position" && ${PUB} && open != false] | order(order asc) ${POSITION})
       }, []),
       "partners": coalesce(partners[]{ name, url, logo ${IMG} }, [])
@@ -474,6 +479,16 @@ export const getAbout = (lang: Lang) =>
     { lang },
     () => fx.about(lang),
   ).then((d) => d ?? fx.about(lang));
+
+export const getFunding = (lang: Lang) =>
+  load<FundingData | null>(
+    `*[_id == "fundingPage"][0]{
+      "title": title[$lang], "introTitle": introTitle[$lang], "intro": ${RICH("intro")}, "seo": ${SEO()},
+      "partners": coalesce(partners[defined(name)]{ _key, name, url, logo ${IMG} }, [])
+    }`,
+    { lang },
+    () => fx.funding(lang),
+  ).then((d) => d ?? fx.funding(lang));
 
 export const getDonate = (lang: Lang) =>
   load<DonateData | null>(
@@ -507,29 +522,25 @@ export const getStudio = (lang: Lang) =>
 
 export const getEvents = (lang: Lang) =>
   load<EventsData | null>(
-    `*[_id == "eventsPage"][0]{
-      "title": title[$lang], "kicker": kicker[$lang], "intro": intro[$lang], "seo": ${SEO()},
-      "coffee": coffee{ "title": title[$lang], "text": text[$lang], "cta": ${CTA()} },
-      "initiatives": coalesce(initiatives[defined(title[$lang])]{
-        _key, "title": title[$lang], "text": text[$lang], image ${IMG}, videoUrl, "cta": ${CTA()}
-      }, [])
-    }`,
+    `*[_id == "eventsPage"][0]{ "title": title[$lang], "kicker": kicker[$lang], "seo": ${SEO()} }`,
     { lang },
     () => fx.events(lang),
   ).then((d) => d ?? fx.events(lang));
 
-export const getInvolve = (lang: Lang) =>
-  load<InvolveData | null>(
-    `*[_id == "involvePage"][0]{
-      "title": title[$lang], image ${IMG}, "kicker": kicker[$lang], "seo": ${SEO()},
-      "groups": coalesce(groups[defined(title[$lang])]{
-        _key, "title": title[$lang],
-        "links": coalesce(links[defined(label[$lang])]${CTA("")}, [])
-      }, [])
+/* Les dialogues and DROP (one singleton each: dialoguesPage, dropPage), with
+   the stories of the series each one points at. */
+export const getInitiative = (lang: Lang, id: InitiativeId) =>
+  load<InitiativeData | null>(
+    `*[_id == $doc][0]{
+      "title": title[$lang], "tagline": tagline[$lang], image ${IMG}, "text": text[$lang], "seo": ${SEO()},
+      "nextEvent": nextEvent{ "title": title[$lang], date },
+      "drops": coalesce(drops[defined(number)]{ _key, number, "title": coalesce(title[$lang], title.fr), image ${IMG}, "playbackId": video.asset->playbackId } | order(number desc), []),
+      "articles": select(defined(series) => *[_type == "article" && ${PUB} && series._ref == ^.series._ref] | order(publishedAt desc) ${ARTICLE_CARD}, [])
     }`,
-    { lang },
-    () => fx.involve(lang),
-  ).then((d) => d ?? fx.involve(lang));
+    { lang, doc: `${id}Page` },
+    () => fx.initiative(lang, id),
+    // Not created in the Studio yet: the stand-in copy.
+  ).then((d) => d ?? fx.initiative(lang, id));
 
 export const getGiveYourVoice = (lang: Lang) =>
   load<GiveYourVoiceData>(

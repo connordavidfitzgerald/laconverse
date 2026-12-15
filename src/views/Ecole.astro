@@ -39,11 +39,11 @@ const button = "btn btn-lilac press w-cols-3";
     <Picture
       img={page.image}
       ratio={1648 / 924}
-      sizes="100vw"
+      sizes="(min-width: 1360px) 1280px, 100vw"
       widths={[640, 960, 1280, 1920, 2560]}
       eager
       fill="var(--color-lilac)"
-      class="max-md:aspect-[4/3]!"
+      class="hero-media max-md:aspect-[4/3]!"
     />
   </div>
   <!-- Intro: the question in cols 1–4, the answer in the same style in
@@ -51,10 +51,10 @@ const button = "btn btn-lilac press w-cols-3";
   {page.intro && (
     <div class="px-5 pt-10 lg:page-grid lg:px-page lg:pt-20">
       {page.introTitle && (
-        <h2 class="label text-body lg:col-span-4">{page.introTitle}</h2>
+        <h2 class="subhead lg:col-span-4">{page.introTitle}</h2>
       )}
       <div
-        class="label mt-5 text-body lg:col-span-8 lg:col-start-5 lg:mt-0 [&>*+*]:mt-[1em]"
+        class="subhead mt-5 max-lg:text-[1.25rem] lg:col-span-8 lg:col-start-5 lg:mt-0 [&>*+*]:mt-[1em]"
         set:html={renderRichText(page.intro)}
       />
     </div>
@@ -90,7 +90,7 @@ const button = "btn btn-lilac press w-cols-3";
   <!-- Approach: copy in cols 1–5, photo in 7–12 -->
   {approach?.body && (
     <section class="px-5 pt-20 lg:px-page lg:pt-30" aria-labelledby="approach-title">
-      <h2 id="approach-title" class="label text-copy">
+      <h2 id="approach-title" class="subhead">
         {approach.title ?? s.approach}
       </h2>
       <div class="mt-5 flex flex-col gap-10 lg:page-grid lg:mt-10">
@@ -115,7 +115,7 @@ const button = "btn btn-lilac press w-cols-3";
        (No Figma frame: the approach's label over Program's alumni grid.) -->
   {page.alumni.length > 0 && (
     <section class="px-5 pt-20 lg:px-page lg:pt-30" aria-labelledby="alumni-title">
-      <h2 id="alumni-title" class="label text-copy">
+      <h2 id="alumni-title" class="subhead">
         {s.ourAlumni}
       </h2>
       <div class="mt-5 lg:mt-10">
@@ -127,7 +127,7 @@ const button = "btn btn-lilac press w-cols-3";
   <!-- Why: the lead full width, then photo (cols 1–7) beside copy + button (8–11) -->
   {why && hasWhy && (
     <section class="px-5 pt-20 pb-20 lg:px-page lg:pt-30 lg:pb-30" aria-labelledby="why-title">
-      <h2 id="why-title" class="label text-copy">
+      <h2 id="why-title" class="subhead">
         {why.title ?? s.whyEcole}
       </h2>
       {why.body && <div class="prose-lead mt-5 lg:mt-10" set:html={renderRichText(why.body)} />}

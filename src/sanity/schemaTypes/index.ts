@@ -32,6 +32,7 @@ import {
   aboutPageType,
   contactPageType,
   donatePageType,
+  fundingPageType,
   giveYourVoicePageType,
   homePageType,
   laRelevePageType,
@@ -40,7 +41,8 @@ import {
   podcastsPageType,
   resourcesPageType,
   eventsPageType,
-  involvePageType,
+  dialoguesPageType,
+  dropPageType,
 } from "./singletons";
 
 /* One fixed document each, with the type name as its ID. */
@@ -53,8 +55,10 @@ export const singletonTypes = [
   "podcastsPage",
   "resourcesPage",
   "eventsPage",
-  "involvePage",
+  "dialoguesPage",
+  "dropPage",
   "donatePage",
+  "fundingPage",
   "giveYourVoicePage",
   "contactPage",
 ] as const;
@@ -81,8 +85,10 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   podcastsPageType,
   resourcesPageType,
   eventsPageType,
-  involvePageType,
+  dialoguesPageType,
+  dropPageType,
   donatePageType,
+  fundingPageType,
   giveYourVoicePageType,
   contactPageType,
   figureType,

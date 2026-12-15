@@ -1,0 +1,342 @@
+---
+/* Figma: Desktop — 1444 (Les dialogues) and 1445 (DROP). The title, the image
+   in eight columns beside the yellow sign-up box for the next session in the
+   last four, then the description as on École Converse (“À propos” in cols
+   1–4, the text in 5–12), DROP's episodes, and a rule over the series'
+   stories three-up. Phones stack image, box, text. The box shows until the session's
+   date has passed; sign-ups land in the Studio Inbox as “Event sign-up”. */
+import AjaxForm from "../components/AjaxForm.astro";
+import Icon from "../components/Icon.astro";
+import ArticleCard from "../components/ArticleCard.astro";
+import PageTitle from "../components/PageTitle.astro";
+import Picture from "../components/Picture.astro";
+import Layout from "../layouts/Layout.astro";
+import { formatDate, href, otherLang, t, type Lang } from "../i18n";
+import { getInitiative } from "../lib/content";
+import type { InitiativeId } from "../lib/types";
+
+interface Props {
+  lang: Lang;
+  id: InitiativeId;
+}
+const { lang, id } = Astro.props;
+const s = t(lang);
+const page = await getInitiative(lang, id);
+const title = page.title ?? id;
+const paragraphs = (page.text ?? "")
+  .split(/\n\s*\n/)
+  .map((p) => p.trim())
+  .filter(Boolean);
+
+// A Sanity date is a bare YYYY-MM-DD: compare it with today in Montreal, and
+// read it at noon so no time zone turns it into the day before.
+const date = page.nextEvent?.date;
+const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto" }).format(new Date());
+const upcoming = !!date && date >= today;
+const when = upcoming ? formatDate(lang, `${date}T12:00:00`) : "";
+const formTitle = page.nextEvent?.title ?? s.nextConversation;
+
+const drops = page.drops ?? [];
+/** Drops are numbered in Roman numerals: 8 → VIII. */
+const roman = (n: number) =>
+  (
+    [
+      [1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"],
+      [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"],
+    ] as const
+  ).reduce((out, [v, r]) => {
+    for (; n >= v; n -= v) out += r;
+    return out;
+  }, "");
+// French sets a space before the colon.
+const colon = lang === "fr" ? " : " : ": ";
+
+const field =
+  "display w-full border-b border-ink bg-transparent pb-2 text-sm leading-none outline-none placeholder:text-ink focus:border-b-2 lg:text-lg";
+---
+
+<Layout
+  lang={lang}
+  title={title}
+  description={page.tagline ?? paragraphs[0]}
+  seo={page.seo}
+  image={page.image}
+  alternate={href(otherLang(lang), id)}
+>
+  <PageTitle>{title}</PageTitle>
+
+  <div class="px-5 pb-20 lg:px-page lg:pt-10 lg:pb-5">
+    <div class="flex flex-col gap-10 lg:page-grid lg:gap-y-[30px]">
+      <Picture
+        img={page.image}
+        ratio={893 / 596}
+        eager
+        sizes="(min-width: 1024px) 62vw, 100vw"
+        class="lg:col-span-8 lg:row-start-1"
+      />
+
+
+      {upcoming && (
+        <aside
+          aria-labelledby="next-title"
+          class="bg-yellow p-5 lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:self-start lg:p-10"
+        >
+          <h2 id="next-title" class="display text-body">
+            {formTitle}
+            <span class="block normal-case">{when}</span>
+          </h2>
+          <AjaxForm action="/api/contact" lang={lang} class="mt-8 lg:mt-10">
+            <input type="hidden" name="kind" value="event" />
+            <input type="hidden" name="context" value={`${title} · ${date}`} />
+            <div class="flex flex-col gap-7.5">
+              <label>
+                <span class="sr-only">{s.name}</span>
+                <input name="name" required autocomplete="name" placeholder={s.name} class={field} />
+              </label>
+              <label>
+                <span class="sr-only">{s.email}</span>
+                <input
+                  name="email"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  placeholder={s.email}
+                  class={field}
+                />
+              </label>
+              <button
+                type="submit"
+                class="btn press w-full rounded-none! [--btn-bg:var(--color-ink)] text-paper! hover:bg-paper! hover:text-ink!"
+              >
+                {s.submit}
+              </button>
+            </div>
+          </AjaxForm>
+        </aside>
+      )}
+    </div>
+
+    <!-- About: the label in cols 1–4, the text in the same style in cols
+         5–12, top-aligned, as on École Converse. Phones stack them. -->
+    {paragraphs.length > 0 && (
+      <div class="pt-10 lg:page-grid lg:pt-20">
+        <h2 class="subhead lg:col-span-4">{s.about}</h2>
+        <div class="subhead mt-5 max-lg:text-[1.25rem] lg:col-span-8 lg:col-start-5 lg:mt-0 [&>*+*]:mt-[1em]">
+          {paragraphs.map((p) => <p>{p}</p>)}
+        </div>
+      </div>
+    )}
+
+    {drops.length > 0 && (
+      <drop-player class="mt-12 block border-t border-ink pt-5 lg:mt-[52px]">
+        <ul class="grid grid-cols-2 gap-x-5 md:grid-cols-3 lg:grid-cols-4">
+          {drops.map((d) => {
+            const label = `DROP ${roman(d.number)}${d.title ? `${colon}${d.title}` : ""}`;
+            const thumb = d.playbackId
+              ? `https://image.mux.com/${d.playbackId}/thumbnail.webp?width=800&time=1`
+              : null;
+            const sizes = "(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw";
+            return (
+              <li>
+                <article class="group relative flex flex-col">
+                  {d.image?.asset || !thumb ? (
+                    <Picture img={d.image} ratio={3 / 4} alt={label} sizes={sizes} class="media-inset" />
+                  ) : (
+                    <div class="media-inset aspect-3/4 overflow-hidden bg-ink">
+                      <img
+                        src={thumb}
+                        alt={label}
+                        loading="lazy"
+                        decoding="async"
+                        class="size-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <div class="@container flex flex-col gap-1 py-2 md:gap-2.5 md:pt-4 md:pb-6">
+                    <div class="flex items-center justify-between gap-2 py-2 md:py-0">
+                      <span class="label inline-flex min-w-0 items-baseline gap-[0.45em] text-sm font-medium">
+                        <span aria-hidden="true" class="size-[1cap] shrink-0 bg-yellow" />
+                        <span class="truncate">DROP</span>
+                      </span>
+                      {d.playbackId && (
+                        <span class="label shrink-0 text-sm font-medium whitespace-nowrap opacity-60">
+                          {s.video}
+                        </span>
+                      )}
+                    </div>
+                    <h3 class="display text-card-sm leading-[95%] font-black">
+                      {d.playbackId ? (
+                        <button
+                          type="button"
+                          data-drop={`https://stream.mux.com/${d.playbackId}.m3u8`}
+                          data-poster={thumb}
+                          data-label={label}
+                          aria-label={`${s.playVideo} : ${label}`}
+                          class="title-line cursor-pointer text-left after:absolute after:inset-0"
+                        >
+                          {label}
+                        </button>
+                      ) : (
+                        label
+                      )}
+                    </h3>
+                  </div>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
+
+        <!-- The player, styled as the Videos feed: the clip in a 9:16 frame
+             (no browser controls), round corner buttons, the title over a
+             gradient at its foot. A tap on the clip pauses or plays. -->
+        <dialog
+          aria-labelledby="drop-title"
+          class="m-0 h-dvh max-h-none w-full max-w-none bg-ink p-0 text-paper backdrop:bg-ink"
+        >
+          <div data-frame class="flex h-full items-center justify-center sm:p-5 lg:p-8">
+            <div class="relative h-full w-full overflow-hidden bg-neutral-900 sm:aspect-9/16 sm:h-full sm:w-auto sm:max-w-full">
+              <video data-video playsinline class="absolute inset-0 size-full cursor-pointer object-cover"></video>
+
+              <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-linear-to-t from-ink/80 via-ink/40 to-transparent"
+              ></div>
+
+              <button
+                type="button"
+                data-close
+                aria-label={s.close}
+                class="press absolute left-4 top-4 grid size-9 place-items-center rounded-full bg-ink/60 text-paper hover:bg-ink/80"
+              >
+                <Icon name="close" class="size-3" />
+              </button>
+              <button
+                type="button"
+                data-sound
+                data-on={s.mute}
+                data-off={s.unmute}
+                class="press group/btn absolute right-4 top-4 grid size-9 place-items-center rounded-full bg-ink/60 text-paper hover:bg-ink/80"
+              >
+                <Icon name="sound" class="size-4 group-data-[state=off]/btn:hidden" />
+                <Icon name="muted" class="hidden size-4 group-data-[state=off]/btn:block" />
+              </button>
+              <button
+                type="button"
+                data-playback
+                data-on={s.pause}
+                data-off={s.play}
+                class="press group/btn absolute right-4 top-15 grid size-9 place-items-center rounded-full bg-ink/60 text-paper hover:bg-ink/80"
+              >
+                <Icon name="pause" class="size-3 group-data-[state=off]/btn:hidden" />
+                <Icon name="play" class="ml-0.5 hidden size-3 group-data-[state=off]/btn:block" />
+              </button>
+
+              <div class="pointer-events-none absolute inset-x-0 bottom-0 px-5 pt-6 pb-[30px]">
+                <p class="label mb-2 inline-flex items-baseline gap-[0.45em] text-xs font-black">
+                  <span aria-hidden="true" class="size-[1cap] shrink-0 bg-yellow" />
+                  DROP
+                </p>
+                <h2 id="drop-title" data-title class="display text-2xl leading-[0.95]"></h2>
+              </div>
+            </div>
+          </div>
+        </dialog>
+      </drop-player>
+    )}
+
+    {page.articles.length > 0 && (
+      <section aria-label={s.latestArticles} class="mt-12 border-t border-ink pt-5 lg:mt-[52px]">
+        <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {page.articles.map((a) => (
+            <ArticleCard article={a} lang={lang} />
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</Layout>
+
+<script>
+  /* DROP: a card opens its episode in a full-screen <dialog> (Esc closes,
+     focus stays inside), with the Videos feed's controls. Mux streams play
+     through hls.js, loaded on the first click; where it can't run (or fails
+     to load) the HLS URL goes to the <video> itself, which Safari plays.
+     Closing stops the video and lets the stream go. */
+  type Hls = import("hls.js").default;
+  let hlsLib: Promise<typeof import("hls.js").default | null> | undefined;
+  const loadHls = () =>
+    (hlsLib ??= import("hls.js").then(
+      (m) => m.default,
+      () => ((hlsLib = undefined), null),
+    ));
+
+  /* The icons say what pressing does: `data-on` while playing / with sound,
+     `data-off` not. */
+  function setState(b: HTMLButtonElement, on: boolean) {
+    b.dataset.state = on ? "on" : "off";
+    b.setAttribute("aria-label", on ? b.dataset.on! : b.dataset.off!);
+  }
+
+  class DropPlayer extends HTMLElement {
+    #hls?: Hls;
+
+    connectedCallback() {
+      const dialog = this.querySelector("dialog")!;
+      const video = dialog.querySelector<HTMLVideoElement>("[data-video]")!;
+      const title = dialog.querySelector<HTMLElement>("[data-title]")!;
+      const sound = dialog.querySelector<HTMLButtonElement>("[data-sound]")!;
+      const playback = dialog.querySelector<HTMLButtonElement>("[data-playback]")!;
+
+      const sync = () => {
+        setState(playback, !video.paused);
+        setState(sound, !video.muted);
+      };
+      ["play", "pause", "volumechange"].forEach((e) => video.addEventListener(e, sync));
+      const toggle = () => (video.paused ? video.play().catch(() => {}) : video.pause());
+      video.addEventListener("click", toggle);
+      playback.addEventListener("click", toggle);
+      sound.addEventListener("click", () => (video.muted = !video.muted));
+
+      this.querySelectorAll<HTMLButtonElement>("[data-drop]").forEach((b) =>
+        b.addEventListener("click", async () => {
+          const url = b.dataset.drop!;
+          title.textContent = b.dataset.label ?? "";
+          if (b.dataset.poster) video.poster = b.dataset.poster;
+          video.muted = false;
+          sync();
+          dialog.showModal();
+          document.documentElement.style.overflow = "hidden";
+          const Hls = await loadHls();
+          if (!dialog.open) return;
+          if (Hls?.isSupported()) {
+            this.#hls = new Hls({ capLevelToPlayerSize: true });
+            this.#hls.loadSource(url);
+            this.#hls.attachMedia(video);
+          } else video.src = url;
+          // Opened by a click, so sound is allowed; if not, play muted.
+          video.play().catch(() => {
+            video.muted = true;
+            video.play().catch(() => {});
+          });
+        }),
+      );
+
+      dialog.querySelector("[data-close]")!.addEventListener("click", () => dialog.close());
+      // A click on the dark space around the frame closes too.
+      dialog.addEventListener("click", (e) => {
+        if (e.target === dialog || (e.target as Element).hasAttribute("data-frame")) dialog.close();
+      });
+      dialog.addEventListener("close", () => {
+        document.documentElement.style.overflow = "";
+        video.pause();
+        this.#hls?.destroy();
+        this.#hls = undefined;
+        video.removeAttribute("src");
+        video.removeAttribute("poster");
+        video.load();
+      });
+    }
+  }
+  customElements.define("drop-player", DropPlayer);
+</script>

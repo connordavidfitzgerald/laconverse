@@ -1,15 +1,14 @@
 ---
-/* Se réunir: the title, the coffee with a journalist and its button,
-   then the community initiatives (Les dialogues, DROP), each beside its
-   label with a photo or video. No Figma frame: built from the About and
-   Program parts. */
-import LabelRow from "../components/LabelRow.astro";
+/* Figma: Desktop — 1443 (Se réunir). The title, then Les dialogues and DROP,
+   each a row of the page grid split by a rule: its title and grey tagline over
+   “En savoir plus” in four columns beside its image in eight, the sides
+   swapping from one row to the next. Phones stack title, image, link. */
 import PageTitle from "../components/PageTitle.astro";
 import Picture from "../components/Picture.astro";
-import YouTubeEmbed from "../components/YouTubeEmbed.astro";
 import Layout from "../layouts/Layout.astro";
 import { href, otherLang, t, type Lang } from "../i18n";
-import { getEvents } from "../lib/content";
+import { getEvents, getInitiative } from "../lib/content";
+import type { InitiativeId } from "../lib/types";
 
 interface Props {
   lang: Lang;
@@ -18,7 +17,16 @@ const { lang } = Astro.props;
 const s = t(lang);
 const page = await getEvents(lang);
 const title = page.title ?? s.events;
-const { coffee } = page;
+const ids: InitiativeId[] = ["dialogues", "drop"];
+const rows = await Promise.all(
+  ids.map(async (id) => ({ id, url: href(lang, id), ...(await getInitiative(lang, id)) })),
+);
+
+// Text left / image right, then the other way round.
+const place = [
+  { text: "lg:col-span-4 lg:col-start-1", media: "lg:col-span-8 lg:col-start-5" },
+  { text: "lg:col-span-4 lg:col-start-9", media: "lg:col-span-8 lg:col-start-1" },
+];
 ---
 
 <Layout
@@ -30,57 +38,51 @@ const { coffee } = page;
 >
   <PageTitle>{title}</PageTitle>
 
-  {coffee?.title && (
-    <section class="px-5 lg:px-page" aria-labelledby="coffee-title">
-      <h2 id="coffee-title" class="display text-section max-w-[20ch] lg:max-w-[46.5vw]">
-        {coffee.title}
-      </h2>
-      {coffee.text && (
-        <div class="prose-lead mt-5 lg:mt-10">
-          <p>{coffee.text}</p>
-        </div>
-      )}
-      {coffee.cta?.url && (
-        <a href={coffee.cta.url} class="btn btn-lilac press mt-10 w-cols-3">
-          {coffee.cta.label ?? s.contact}
-        </a>
-      )}
-    </section>
-  )}
-
-  {page.intro && (
-    <p class="px-5 pt-20 text-copy font-semibold leading-[1.15] tracking-[-0.03em] text-pretty lg:page-grid lg:px-page lg:pt-60">
-      <span class="lg:col-span-6 lg:col-start-5">{page.intro}</span>
-    </p>
-  )}
-
-  {page.initiatives.map((x) => (
-    <LabelRow label={x.title} class="pt-20 lg:pt-30">
-      {x.videoUrl ? (
-        <YouTubeEmbed url={x.videoUrl} title={x.title} poster={x.image} lang={lang} />
-      ) : (
-        x.image && <Picture img={x.image} ratio={16 / 9} sizes="(min-width: 1024px) 63vw, 100vw" />
-      )}
-      {x.text && (
-        <p
+  <div class="px-5 pb-20 lg:px-page lg:pt-10 lg:pb-10">
+    {rows.map((x, i) => {
+      const p = place[i % 2];
+      const name = x.title ?? x.id;
+      return (
+        <section
+          aria-labelledby={`${x.id}-title`}
           class:list={[
-            "text-copy font-semibold leading-[1.15] tracking-[-0.03em] text-pretty lg:max-w-[75%]",
-            (x.image || x.videoUrl) && "mt-5 lg:mt-10",
+            "flex flex-col gap-5 lg:page-grid lg:gap-y-0",
+            i > 0 && "mt-10 border-t border-ink pt-10",
           ]}
         >
-          {x.text}
-        </p>
-      )}
-      {x.cta?.url && (
-        <a
-          href={x.cta.url}
-          class="label mt-5 inline-block text-copy font-medium underline underline-offset-[0.2em] hover:no-underline lg:mt-10"
-        >
-          {x.cta.label ?? s.learnMore} <span class="nudge-x">→</span>
-        </a>
-      )}
-    </LabelRow>
-  ))}
-
-  <div class="pb-20 lg:pb-30"></div>
+          <h2
+            id={`${x.id}-title`}
+            class:list={["display text-intro lg:row-start-1 lg:self-start", p.text]}
+          >
+            {name}
+            {x.tagline && <span class="block opacity-60">{x.tagline}</span>}
+          </h2>
+          <a
+            href={x.url}
+            tabindex="-1"
+            aria-hidden="true"
+            class:list={["group block lg:row-start-1", p.media]}
+          >
+            <Picture
+              img={x.image}
+              ratio={893 / 596}
+              eager={i === 0}
+              sizes="(min-width: 1024px) 62vw, 100vw"
+              class="media-inset"
+            />
+          </a>
+          <a
+            href={x.url}
+            aria-label={`${s.learnMore} : ${name}`}
+            class:list={[
+              "display text-body w-fit hover:underline hover:underline-offset-[0.15em] lg:row-start-1 lg:self-end",
+              p.text,
+            ]}
+          >
+            {s.learnMore} <span aria-hidden="true" class="nudge-x">→</span>
+          </a>
+        </section>
+      );
+    })}
+  </div>
 </Layout>

@@ -6,7 +6,7 @@ import { writeClient } from "./sanity";
 
 const MB = 1024 * 1024;
 export const LIMITS = { audio: 25 * MB, cv: 10 * MB };
-const KINDS = new Set(["voice", "text", "application", "program", "contact", "newsletter"]);
+const KINDS = new Set(["voice", "text", "application", "program", "event", "contact", "newsletter"]);
 
 const clean = (v: FormDataEntryValue | null, max = 5000) =>
   typeof v === "string" ? v.trim().slice(0, max) || undefined : undefined;
@@ -54,7 +54,7 @@ export async function handleSubmission(request: Request, allowed: string[]) {
     return json({ error: "Missing recording" }, 400);
   if (kind === "text" && !doc.message) return json({ error: "Missing message" }, 400);
   if (kind === "newsletter" && !email) return json({ error: "Missing email" }, 400);
-  if (["application", "program", "contact"].includes(kind) && !email)
+  if (["application", "program", "event", "contact"].includes(kind) && !email)
     return json({ error: "Missing email" }, 400);
 
   const client = writeClient();

@@ -2,7 +2,7 @@
  * English: sections (description + newsroom question), Je donne, Studio,
  * the homepage's École block, École Converse and its three programs (MC
  * Converse's music videos included), À propos, and the Balados, Se réunir
- * and S'impliquer pages.
+ * (with Les dialogues and DROP) and S'impliquer pages.
  *
  *   npm run seed:copy           # write it
  *   npm run seed:copy -- --dry  # print the patches, change nothing
@@ -21,7 +21,7 @@ import {
   ECOLE,
   EVENTS_PAGE,
   HOME_ECOLE,
-  INVOLVE_PAGE,
+  INITIATIVES,
   MUSIC_VIDEOS,
   PODCASTS_PAGE,
   PROGRAM_COPY,
@@ -245,39 +245,29 @@ patches.push({
 patches.push({
   id: "eventsPage",
   type: "eventsPage",
-  set: {
-    title: str(EVENTS_PAGE.title),
-    kicker: str(EVENTS_PAGE.kicker),
-    coffee: {
-      title: str(EVENTS_PAGE.coffee.title),
-      text: txt(EVENTS_PAGE.coffee.text),
-      cta: cta(EVENTS_PAGE.coffee.cta),
-    },
-    intro: txt(EVENTS_PAGE.intro),
-    initiatives: EVENTS_PAGE.initiatives.map((x) => ({
-      _key: x._key,
-      _type: "initiative",
-      title: str(x.title),
-      ...(x.text && { text: txt(x.text) }),
-      ...(x.cta && { cta: cta(x.cta) }),
-    })),
-  },
+  set: { title: str(EVENTS_PAGE.title), kicker: str(EVENTS_PAGE.kicker) },
+  // Moved to their own pages (dialoguesPage, dropPage).
+  unset: ["coffee", "intro", "initiatives"],
 });
 
-patches.push({
-  id: "involvePage",
-  type: "involvePage",
-  set: {
-    title: str(INVOLVE_PAGE.title),
-    kicker: str(INVOLVE_PAGE.kicker),
-    groups: INVOLVE_PAGE.groups.map((g) => ({
-      _key: g._key,
-      _type: "group",
-      title: str(g.title),
-      links: g.links.map((l, i) => ({ _key: `link${i}`, ...cta(l) })),
-    })),
-  },
-});
+// Les dialogues lists the Dialogues series; DROP has no series yet.
+const SERIES: Record<keyof typeof INITIATIVES, string | null> = {
+  dialogues: "series-dialogues",
+  drop: null,
+};
+for (const [id, x] of Object.entries(INITIATIVES) as [keyof typeof INITIATIVES, (typeof INITIATIVES)[keyof typeof INITIATIVES]][]) {
+  patches.push({
+    id: `${id}Page`,
+    type: `${id}Page`,
+    set: {
+      title: str(x.title),
+      tagline: str(x.tagline),
+      ...(x.text && { text: txt(x.text) }),
+      nextEvent: { date: x.nextEvent.date },
+      ...(SERIES[id] && { series: { _type: "reference", _ref: SERIES[id] } }),
+    },
+  });
+}
 
 /* ---- Apply --------------------------------------------------------------- */
 

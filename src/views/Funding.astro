@@ -1,0 +1,76 @@
+---
+/* Notre financement (no Figma frame). The page title, the intro in cols
+   5–12, then the partners in the LabelRow shape (as
+   École Converse's alumni): “Nos partenaires” in cols 1–4, the logos three
+   across in cols 5–12, each centred in a mist square (sized in container
+   units of the square; multiply blends away logos' white backgrounds).
+   Phones put two in a row under the label. */
+import LabelRow from "../components/LabelRow.astro";
+import PageTitle from "../components/PageTitle.astro";
+import Layout from "../layouts/Layout.astro";
+import { href, otherLang, t, type Lang } from "../i18n";
+import { getFunding } from "../lib/content";
+import { renderRichText } from "../lib/portableText";
+import { imageUrl } from "../lib/sanity";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const page = await getFunding(lang);
+const title = page.title ?? s.funding;
+const intro = renderRichText(page.intro);
+---
+
+<Layout lang={lang} title={title} seo={page.seo} alternate={href(otherLang(lang), "funding")}>
+  <PageTitle>{title}</PageTitle>
+  <!-- Intro: set like École Converse's “C'est quoi”: its title in cols 1–4,
+       the text in the same style in cols 5–12 (in line with the logos
+       below), top-aligned. Phones stack them. -->
+  {intro && (
+    <div class="px-5 lg:page-grid lg:px-page">
+      {page.introTitle && <h2 class="subhead lg:col-span-4">{page.introTitle}</h2>}
+      <div
+        class:list={["subhead max-lg:text-[1.25rem] lg:col-span-8 lg:col-start-5 lg:mt-0 [&>*+*]:mt-[1em]", page.introTitle && "mt-5"]}
+        set:html={intro}
+      />
+    </div>
+  )}
+
+  {page.partners.length > 0 && (
+    <LabelRow label={s.ourPartners} class="pt-20 pb-20 lg:pt-30 lg:pb-30">
+      <ul class="grid grid-cols-2 gap-2.5 lg:grid-cols-3 lg:gap-5">
+        {page.partners.map((p) => {
+          const logo = imageUrl(p.logo, 600);
+          const inner = logo ? (
+            <img
+              src={logo}
+              alt={p.name}
+              loading="lazy"
+              class="h-auto max-h-[36cqw] w-auto max-w-[68cqw] object-contain mix-blend-multiply"
+            />
+          ) : (
+            <span class="label px-4 text-center text-copy">{p.name}</span>
+          );
+          return (
+            <li>
+              {p.url ? (
+                <a
+                  href={p.url}
+                  target="_blank"
+                  rel="noopener"
+                  class="@container grid aspect-square place-items-center bg-mist transition-colors hover:bg-yellow"
+                >
+                  {inner}
+                </a>
+              ) : (
+                <div class="@container grid aspect-square place-items-center bg-mist">{inner}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </LabelRow>
+  )}
+</Layout>
